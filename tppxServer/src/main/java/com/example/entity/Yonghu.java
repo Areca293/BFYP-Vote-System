@@ -1,6 +1,7 @@
 package com.example.entity;
 
 import javax.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Table(name = "yonghu")
 public class Yonghu{
@@ -97,6 +98,7 @@ public class Yonghu{
     }
 
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getPassword() {
         return password;
     }

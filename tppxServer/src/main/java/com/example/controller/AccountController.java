@@ -1,6 +1,7 @@
 package com.example.controller;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
+import com.example.common.PasswordHashes;
+import com.example.common.config.AdminAccess;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.example.common.Result;
@@ -12,7 +13,6 @@ import com.example.service.AdminInfoService;
 
 
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 
 import javax.annotation.Resource;
@@ -43,14 +43,11 @@ public class AccountController {
         if (StrUtil.isBlank(account.getUsername()) || StrUtil.isBlank(account.getMima()) || account.getLevel() == null) {
             throw new CustomException(ResultCode.PARAM_LOST_ERROR);
         }
-        String level = account.getLevel();
-        Account login = new Account();
-        if (level.equals("管理员")) {
-            login = adminInfoService.login(account.getUsername(), account.getMima());
+        if (!"管理员".equals(account.getLevel())) {
+            throw new CustomException(ResultCode.USER_ACCOUNT_ERROR);
         }
-		
-
-
+        Account login = adminInfoService.login(account.getUsername(), account.getMima());
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
         request.getSession().setAttribute("user", login);
         return Result.success(login);
     }
@@ -59,7 +56,7 @@ public class AccountController {
 
     @GetMapping("/logout")
     public Result logout(HttpServletRequest request) {
-        request.getSession().setAttribute("user", null);
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
         return Result.success();
     }
 
@@ -164,78 +161,20 @@ public class AccountController {
 
     @PutMapping("/updateMima")
     public Result updateMima(@RequestBody Account info, HttpServletRequest request) {
+        AdminAccess.require(request);
         Account account = (Account) request.getSession().getAttribute("user");
-        if (account == null) {
-            return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-        }
-        String oldMima = SecureUtil.md5(info.getMima());
-        if (!oldMima.equals(account.getMima())) {
+        AdminInfo current = adminInfoService.findById(account.getId());
+        if (current == null || !PasswordHashes.matches(info.getMima(), current.getMima())) {
             return Result.error(ResultCode.PARAM_PASSWORD_ERROR.code, ResultCode.PARAM_PASSWORD_ERROR.msg);
         }
-        info.setMima(SecureUtil.md5(info.getNewMima()));
-        String level = account.getLevel();
-        if (level.equals("管理员")) {
-            AdminInfo adminInfo = new AdminInfo();
-            BeanUtils.copyProperties(info, adminInfo);
-            adminInfoService.update(adminInfo);
+        AdminInfo update = new AdminInfo();
+        update.setId(account.getId());
+        update.setMima(info.getNewMima());
+        if (!PasswordHashes.validForNewPassword(info.getNewMima())) {
+            return Result.error("INVALID_ACCOUNT", "密码至少 8 字符且不超过 72 字节");
         }
-		
-
-        info.setLevel(level);
-        info.setUsername(account.getUsername());
-        // 清空session，让用户重新登录
-        request.getSession().setAttribute("user", null);
-        return Result.success();
-    }
-    @PostMapping("/resetMima")
-    public Result resetMima(@RequestBody Account account) {
-        String level = account.getLevel();
-        if (level.equals("管理员")) {
-            AdminInfo info = adminInfoService.findByUserName(account.getUsername());
-            if (info == null) {
-                return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-            }
-            info.setMima(SecureUtil.md5("123456"));
-            adminInfoService.update(info);
-        }
-//         if (level.equals("管理员")) {
-//            SellerInfo info = sellerInfoService.findByUserName(account.getUsername());
-//            if (info == null) {
-//                return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-//            }
-//            info.setMima(SecureUtil.md5("123456"));
-//            sellerInfoService.update(info);
-//        }
-//        if (level.equals("用户")) {
-//            UserInfo info = userInfoService.findByUserName(account.getUsername());
-//            if (info == null) {
-//                return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-//            }
-//            info.setMima(SecureUtil.md5("123456"));
-//            userInfoService.update(info);
-//        }
-
-//         if (level.equals("医生")) {
-//            YishengxinxiInfo info = yishengxinxiInfoService.findByUserName(account.getXingming());
-//            if (info == null) {
-//                return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-//            }
-//            info.setPassword(SecureUtil.md5("123456"));
-//            yishengxinxiInfoService.update(info);
-//
-//        }
-
-//        if (level.equals("员工")) {
-//            YuangongxinxiInfo info = yuangongxinxiInfoService.findByGonghao(account.getGonghao());
-//            if (info == null) {
-//                return Result.error(ResultCode.USER_NOT_EXIST_ERROR.code, ResultCode.USER_NOT_EXIST_ERROR.msg);
-//            }
-//            info.setMima(SecureUtil.md5("123456"));
-//            yuangongxinxiInfoService.update(info);
-//
-//        }
-
-
+        adminInfoService.update(update);
+        request.getSession().invalidate();
         return Result.success();
     }
 }

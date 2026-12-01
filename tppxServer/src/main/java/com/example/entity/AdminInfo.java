@@ -1,6 +1,7 @@
 package com.example.entity;
 
 import javax.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 @Table(name = "admin_info")
@@ -62,7 +63,8 @@ public class AdminInfo extends Account {
 	public void setUsername(String username) {
 		this.username = username;
 	}
-	public String getMima() {
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    public String getMima() {
 		return mima;
 	}
 	public void setMima(String mima) {

@@ -7,6 +7,12 @@ spring:
     username: root
     password: "${DB_PASSWORD:}"
     url: jdbc:mysql://localhost:3309/sprVtppxxthsg5500A5ZB?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2b8
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
   thymeleaf:
     cache: false #关闭缓存
   servlet:

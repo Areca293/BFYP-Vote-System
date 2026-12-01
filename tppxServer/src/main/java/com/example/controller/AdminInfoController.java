@@ -8,6 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import com.example.common.Result;
+import com.example.common.config.AdminAccess;
 import com.example.common.ResultCode;
 import com.example.entity.AdminInfo;
 import com.example.service.AdminInfoService;
@@ -78,11 +79,13 @@ public class AdminInfoController {
     }
 
     @PostMapping("/register")
-    public Result<AdminInfo> register(@RequestBody AdminInfo adminInfo) {
+    public Result<AdminInfo> register(@RequestBody AdminInfo adminInfo, HttpServletRequest request) {
         if (StrUtil.isBlank(adminInfo.getUsername()) || StrUtil.isBlank(adminInfo.getMima())) {
             throw new CustomException(ResultCode.PARAM_ERROR);
         }
-        return Result.success(adminInfoService.add(adminInfo));
+        AdminInfo created = AdminAccess.isAdmin(request) ? adminInfoService.add(adminInfo)
+                : adminInfoService.provision(adminInfo, request.getHeader("X-BFYP-Setup"));
+        return Result.success(created);
     }
 
     /**
