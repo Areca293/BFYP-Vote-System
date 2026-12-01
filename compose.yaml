@@ -27,7 +27,7 @@ services:
 
   backend:
     build:
-      context: ./yuanma/tppxServer
+      context: ./tppxServer
       dockerfile_inline: |
         FROM maven:3.9.13-eclipse-temurin-8-noble AS build
         WORKDIR /build

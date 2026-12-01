@@ -16,8 +16,8 @@ target/
 log/
 *.log
 *.log.*
-/yuanma/tppxServer/src/main/resources/static/file/*
-!/yuanma/tppxServer/src/main/resources/static/file/file-info
+/tppxServer/src/main/resources/static/file/*
+!/tppxServer/src/main/resources/static/file/file-info
 
 # Original school materials and database export
 /sprvtppxxthsg5500a5zb.sql

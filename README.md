@@ -5,8 +5,8 @@ An undergraduate capstone project for creating polls and collecting votes. The
 WeChat Mini Program lets users view announcements and vote. A browser-based
 admin dashboard manages poll questions, options, announcements, and results.
 
-- Mini Program: `yuanma/front`
-- Spring Boot backend and admin dashboard: `yuanma/tppxServer`
+- Mini Program: `front`
+- Spring Boot backend and admin dashboard: `tppxServer`
 - MySQL schema and fictional demo data: `db/init.sql`
 
 ## Run locally
@@ -18,7 +18,7 @@ docker compose up --build --wait
 ```
 
 Open the [admin login page](http://127.0.0.1:8888/end/page/login.html).
-For the Mini Program, import `yuanma/front` into WeChat DevTools, select your own
+For the Mini Program, import `front` into WeChat DevTools, select your own
 AppID or a test account if prompted, and compile in the simulator. The simulator
 uses `http://localhost:8888` for backend requests.
 
