@@ -1,4 +1,5 @@
-# BFYP Vote System
+# BFYP-Vote-System
+Undergraduate Graduation Project
 
 An undergraduate capstone project for creating polls and collecting votes. The
 WeChat Mini Program lets users view announcements and vote. A browser-based
