@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dao.ToupiaobiaotiInfoDao">
+    <resultMap id="questionResult" type="com.example.vo.QuestionInfoVo">
+        <id property="id" column="id"/>
+        <result property="name" column="biaoti"/>
+        <association property="xuanxiangInfoList"  column="answerId"  resultMap="answerResult"/>
+    </resultMap>
+    <resultMap id="answerResult" type="com.example.entity.XuanxiangInfo">
+        <id property="id" column="answerId"/>
+        <id property="biaotiID" column="biaotiID"/>
+        <id property="xuanxiangmingcheng" column="xuanxiangmingcheng"/>
+        <id property="addtime" column="addtime"/>
+    </resultMap>
+    <select id="checkRepeat" resultType="java.lang.Integer">
+        select count(id) from `toupiaobiaoti_info` where ${column} = #{value}
+        <if test="id != null">
+            and id != #{id}
+        </if>
+    </select>
+
+  <select id="findByBiaotizj" resultType="com.example.vo.ToupiaobiaotiInfoVo">
+        select * from `toupiaobiaoti_info` where `biaoti` = #{username}
+    </select>
+
+    <select id="findByBiaoti" resultType="com.example.vo.ToupiaobiaotiInfoVo">
+        select `toupiaobiaoti_info`.* from `toupiaobiaoti_info`
+        where 1 = 1
+        <if test="biaoti != null and biaoti != '' and biaoti != 'all'">
+            and `toupiaobiaoti_info`.`biaoti` like concat('%', #{biaoti}, '%')
+        </if>
+        order by `toupiaobiaoti_info`.id
+    </select>
+	<!--list23N-->
+    <select id="count" resultType="Integer">
+        select count(id) from `toupiaobiaoti_info`
+    </select>
+
+    <select id="frontFindAll" resultMap="questionResult">
+        select q.*,a.biaotiID as biaotiID,a.id as answerId,a.xuanxiangmingcheng,a.addtime from toupiaobiaoti_info q join xuanxiang_info a on q.id=a.biaotiID
+     </select>
+
+    <select id="findAll" resultMap="questionResult">
+        select q.*,a.biaotiID as biaotiID,a.id as answerId,a.xuanxiangmingcheng,a.addtime from toupiaobiaoti_info q join xuanxiang_info a on q.id=a.biaotiID
+     </select>
+
+    <select id="frontAllYouxuanxiang" resultType="com.example.entity.ToupiaobiaotiInfo">
+        select DISTINCT q.* from toupiaobiaoti_info q join xuanxiang_info a on q.id=a.biaotiID
+     </select>
+</mapper>
+

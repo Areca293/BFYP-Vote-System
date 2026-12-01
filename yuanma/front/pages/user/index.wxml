@@ -1,0 +1,26 @@
+<view class="user_info_wrap">
+  <view wx:if="{{isLogin === 1}}" class="user_img_wrap">
+    <image class="user_bg" src="../../imgs/head.jpg" ></image>
+    <view class="user_info">
+      <image class="user_icon" src="{{userinfo.avater}}"></image>
+      <view class="user_name">{{userinfo.name}}</view>
+    </view>
+  </view>
+  <view wx:else class="user_btn">
+    <navigator url="/pages/login/index?isTabBar=1&url=/pages/user/index" >登录</navigator>
+  </view>
+</view>
+<view class="user_content">·
+  <view class="user_main">
+   
+    <view class="app_info_wrap">
+      <view class="app_info_item app_info_contact">
+        <text> 联系客服</text>
+        <text>400-000-0000</text>
+      </view>
+      <view class="app_info_item"><image class="nameImage2" src="../../icons/me.png"></image>关于我们</view>
+      <view class="app_info_item"><button type="warn"  class='btn-submit' size='default' bindtap="exitAccount">退出</button></view>
+  
+    </view>
+  </view>
+</view>

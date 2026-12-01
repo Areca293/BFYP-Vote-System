@@ -1,0 +1,25 @@
+<view>
+  <!-- 答题区 -->
+  <view class="container">
+  <view class="question">
+    <view class="questionB" data-index="{{index}}"  wx:for-index="index">
+      <view class="questionT">
+      <text wx:if="{{item.isMust == 1}}">*</text>
+        {{index+1}}.{{ item.name }}
+      </view>
+      <view class="questionA">
+        <radio-group class="radio-group"  bindchange="radioChange">
+          <label class="radio" wx:for="{{item.options}}" wx:key="{{index2}}" wx:for-item="option">
+            <radio data-index="{{optionIndex}}"  wx:for-index="optionIndex"
+              color="#87CEFA"
+              value="{{item.questionId}}+{{option.answerId}}" checked="{{checked}}">{{option.answer}}</radio>
+            <text>\n</text>
+          </label>
+        </radio-group>
+      </view>
+    </view>
+  </view>
+  <button class="btn" bindtap="next" wx:if="{{hasNext}}">下一题</button>
+  <button class="btn" bindtap="submit" wx:else>评估</button>
+  </view>
+</view>

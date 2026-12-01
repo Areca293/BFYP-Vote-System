@@ -1,0 +1,26 @@
+# Operating system and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+
+# Local configuration and dependencies
+.env
+.env.*
+!.env.example
+project.private.config.json
+node_modules/
+
+# Build output, logs, and local uploads
+target/
+log/
+*.log
+*.log.*
+/yuanma/tppxServer/src/main/resources/static/file/*
+!/yuanma/tppxServer/src/main/resources/static/file/file-info
+
+# Original school materials and database export
+/sprvtppxxthsg5500a5zb.sql
+/*.doc
+/*.docx
+/*.pptx

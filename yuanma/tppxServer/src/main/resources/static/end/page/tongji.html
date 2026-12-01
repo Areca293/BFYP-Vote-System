@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v-on="http://www.w3.org/1999/xhtml"
+      xmlns:v-bind="http://www.w3.org/1999/xhtml">
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="Wed, 26 Feb 1997 08:21:57 GMT"/>
+    <title>投票统计</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/nav.css">
+    <link rel="stylesheet" href="../css/font-awesome.css">
+    <link rel="stylesheet" href="../css/element/index.css">
+	<link rel="stylesheet" href="../css/hsg.css">
+
+</head>
+<body>
+<div id="wrapper" v-cloak>
+    <div style="padding: 20px; display: flex; flex-wrap: wrap; justify-content: space-start;">
+        <div style="width: 12%; margin-right: 25px; margin-bottom: 10px;">
+            <div style="padding: 10px; text-align: center; color: #666; border-bottom: 1px solid #ccc">
+                <div style="font-size: 16px; margin-bottom: 10px">管理员人数</div>
+                <div style="">{{totalInfo.adminInfo}}</div>
+            </div>
+        </div>
+        <div style="width: 12%; margin-right: 25px; margin-bottom: 10px;">
+            <div style="padding: 10px; text-align: center; color: #666; border-bottom: 1px solid #ccc">
+                <div style="font-size: 16px; margin-bottom: 10px">微信用户人数</div>
+                <div style="">{{totalInfo.userInfo}}</div>
+            </div>
+        </div>
+        <div style="width: 12%; margin-right: 25px; margin-bottom: 10px;">
+            <div style="padding: 10px; text-align: center; color: #666; border-bottom: 1px solid #ccc">
+                <div style="font-size: 16px; margin-bottom: 10px">投票标题总数</div>
+                <div style="">{{totalInfo.toupiaoInfo}}</div>
+            </div>
+        </div>
+        <div style="width: 12%; margin-right: 25px; margin-bottom: 10px;">
+            <div style="padding: 10px; text-align: center; color: #666; border-bottom: 1px solid #ccc">
+                <div style="font-size: 16px; margin-bottom: 10px">参与投票总数</div>
+                <div style="">{{totalInfo.touInfo}}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 主体开始 -->
+    <div id="main"  style="padding: 0 20px">
+        <!-- echarts -->
+        <div class="row">
+            <div class="col-md-12" style="margin-top: 20px">
+                <div class="panel panel-default">
+                    <div class="page-header">
+                        <select style="float:right" @change="selectEchartsType" v-model="echartsType">
+                            <option value="pie">饼图</option>
+                            <option value="bar">柱状图</option>
+                        </select>
+                    </div>
+                    <div class="panel-body" id="echartsDiv">
+                        <div class="col-md-3">
+                            <div id="toupiaoInfo0" style="width: 100%;height:300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="../js/jquery-1.10.2.js"></script>
+<script src="../js/bootstrap.min.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/my.js"></script>
+<script src="../js/vue2.6.11/vue.min.js"></script>
+<script src="../js/vue2.6.11/axios.js"></script>
+<script src="../js/element/index.js"></script>
+<script src="../js/echarts.min.js"></script>
+
+<script>
+    function checkValid(entity) {
+        if (!entity.biaoti || entity.biaoti === "") {alert("标题不能为空"); return false;}
+
+        return true;
+    }
+
+	new Vue({
+        el: '#wrapper',
+        data: {
+
+            totalInfo: {},
+            user: {},
+            authority: [],
+            echartsData:[],
+            echartsType:'pie'
+        },
+        created:
+            function () {
+                this.user = JSON.parse(localStorage.getItem("user"));
+                this.drawLine2();
+                axios.get("/authority").then(res => {
+                    if (res.data.code === '0') {
+                        this.authority = res.data.data;
+                    } else {
+                        msg('error', res.data.msg);
+                    }
+                });
+                axios.get("/echarts/getTotal").then(res => {
+                    if (res.data.code === '0') {
+                        this.totalInfo = res.data.data;
+                    }
+                });
+            },
+        methods: {
+            drawLine2() {
+                axios.get('/echarts/tongji').then(res => {
+                    // 基于准备好的dom，初始化echarts实例
+                    this.echartsData = res.data.data;
+                    const biaotiList = this.echartsData[1];
+                    const xuanxiangList = this.echartsData[0];
+                    let keysArr = [];
+                    let valueArr = [];
+                    Object.keys(xuanxiangList[0]).forEach(item=>{
+                        let itemArr = [];
+                        let valueItemArr = [];
+                        Object.keys(xuanxiangList[0][item]).forEach(item2=>{
+                            itemArr.push(item2)
+                            valueItemArr.push(xuanxiangList[0][item][item2])
+                        })
+                        keysArr.push(itemArr);
+                        valueArr.push(valueItemArr);
+                    })
+                    this.echartsData.push(keysArr)
+                    this.echartsData.push(valueArr)
+                    var sumArr = []
+                    valueArr.forEach(item=>{
+                        var sum = 0
+                        item.forEach(item2=>{
+                            sum += item2
+                        })
+                        sumArr.push(sum)
+                    })
+                    let tongjiArr = [];
+                    valueArr.forEach((item,index)=>{
+                        let tongjiItemArr = [];
+                        item.forEach(item2=>{
+                            tongjiItemArr.push((item2/sumArr[index]).toFixed(2));
+                        })
+                        tongjiArr.push(tongjiItemArr);
+                    })
+                    this.echartsData.push(sumArr)
+                    this.echartsData.push(tongjiArr)
+                    $("#echartsDiv").empty();
+                    for(var i = 0 ; i < biaotiList.length;i++){
+                        $("#echartsDiv").append(`
+                        <div class="col-md-3">
+                            <div id="toupiaoInfo${i}" style="width: 100%;height:300px;"></div>
+                        </div>`)
+                        var chartDom = document.getElementById('toupiaoInfo'+i);
+                        var myChart = echarts.init(chartDom);
+                        var option;
+                        let dataIndex = this.echartsData[0][i]
+                        let value = [];
+                        debugger
+                        Object.keys(dataIndex).forEach(item=>{
+                            value.push({value: dataIndex[item],name:item})
+                        })
+                        option = {
+                            title: {
+                                text: `投票标题(${biaotiList[i].biaoti})`,
+                                subtext: '投票数对比',
+                                left: 'center',
+                                textStyle:{
+                                    fontSize: 10,
+                                }
+                            },
+                            tooltip: {
+                                trigger: 'item'
+                            },
+                            legend: {
+                                left: 'center',
+                                top:35
+                            },
+                            series: [
+                                {
+                                    name: '投票数',
+                                    type: 'pie',
+                                    radius: '50%',
+                                    data: value,
+                                    emphasis: {
+                                        itemStyle: {
+                                            shadowBlur: 10,
+                                            shadowOffsetX: 0,
+                                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                        }
+                                    }
+                                }
+                            ]
+                        };
+                        option && myChart.setOption(option);
+                    }
+                });
+            },
+            drawLine() {
+                axios.get('/echarts/tongji').then(res => {
+                    // 基于准备好的dom，初始化echarts实例
+                    this.echartsData = res.data.data;
+                    const biaotiList = this.echartsData[1];
+                    const xuanxiangList = this.echartsData[0];
+                    let keysArr = [];
+                    let valueArr = [];
+                    Object.keys(xuanxiangList[0]).forEach(item=>{
+                        let itemArr = [];
+                        let valueItemArr = [];
+                        Object.keys(xuanxiangList[0][item]).forEach(item2=>{
+                            itemArr.push(item2)
+                            valueItemArr.push(xuanxiangList[0][item][item2])
+                        })
+                        keysArr.push(itemArr);
+                        valueArr.push(valueItemArr);
+                    })
+                    this.echartsData.push(keysArr)
+                    this.echartsData.push(valueArr)
+                    var sumArr = []
+                    valueArr.forEach(item=>{
+                        var sum = 0
+                        item.forEach(item2=>{
+                            sum += item2
+                        })
+                        sumArr.push(sum)
+                    })
+                    let tongjiArr = [];
+                    valueArr.forEach((item,index)=>{
+                        let tongjiItemArr = [];
+                        item.forEach(item2=>{
+                            tongjiItemArr.push((item2/sumArr[index]).toFixed(2));
+                        })
+                        tongjiArr.push(tongjiItemArr);
+                    })
+                    this.echartsData.push(sumArr)
+                    this.echartsData.push(tongjiArr)
+                    $("#echartsDiv").empty();
+                    for(var i = 0 ; i < biaotiList.length;i++){
+                        $("#echartsDiv").append(`
+                        <div class="col-md-3">
+                            <div id="toupiaoInfo${i}" style="width: 100%;height:300px;"></div>
+                        </div>`)
+                        var chartDom = document.getElementById('toupiaoInfo'+i);
+                        var myChart = echarts.init(chartDom);
+                        var option;
+                        let dataIndex = this.echartsData[0][i]
+                        let x = [];
+                        let value = [];
+                        Object.keys(dataIndex).forEach(item=>{
+                            x.push(item)
+                            value.push(dataIndex[item])
+                        })
+                        option = {
+                            title: {
+                                text: `投票标题(${biaotiList[i].biaoti})`,
+                                subtext: '投票数对比',
+                                left: 'center',
+                                textStyle:{
+                                    fontSize: 10,
+                                }
+                            },
+                            tooltip: {
+                                trigger: 'axis',
+                                axisPointer: {
+                                    type: 'shadow'
+                                }
+                            },
+                            grid:{
+                                top: 40,
+                                height:'50%'
+                            },
+                            xAxis: {
+                                type: 'value',
+                                position: 'top',
+                                splitLine: {
+                                    lineStyle: {
+                                        type: 'dashed'
+                                    }
+                                }
+                            },
+                            yAxis: {
+                                type: 'category',
+                                axisLine: { show: false },
+                                axisLabel: { show: false },
+                                axisTick: { show: false },
+                                splitLine: { show: false },
+                                data: x
+                            },
+                            series: [
+                                {
+                                    type: 'bar',
+                                    stack: 'Total',
+                                    barWidth : 10,//柱图宽度
+                                    label: {
+                                        show: true,
+                                        formatter: '{b}'
+                                    },
+                                    data:value
+                                }
+                            ]
+                        };
+                        option && myChart.setOption(option);
+                    }
+                });
+            },
+            selectEchartsType() {
+                if(this.echartsType == 'pie'){
+                    this.drawLine2();
+                }
+                if(this.echartsType == 'bar'){
+                    this.drawLine();
+                }
+            },
+            logout() {
+                logout();
+            }
+        }
+    })
+
+</script>
+</body>
+</html>

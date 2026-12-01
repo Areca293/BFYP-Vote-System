@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- saved from url=(0037)http://bishebangstudio.cn/system/main -->
+<html lang="zh"><head>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计</title>
+    <link rel="shortcut icon" href="http://bishebangstudio.cn/system/favicon.ico">
+    <link href="bootstrap.min.css" rel="stylesheet">
+    <link href="font-awesome.min.css" rel="stylesheet">
+    <link href="animate.min.css" rel="stylesheet">
+    <link href="style.min862f.css" rel="stylesheet">
+<link rel="stylesheet" href="layer.css" id="layuicss-layer"><link rel="stylesheet" href="style(1).css" id="layuicss-thememoonstylecss">
+<style type="text/css">.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);
+filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);
+-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;
+text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}</style>
+<meta http-equiv="Content-Type" content="text/html; charset=gb2312"></head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5>通知公告</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <a data-name="3" onClick="tgCk(this,this.getAttribute(&#39;data-name&#39;))" style="display: block; border-bottom: 1px solid #e7eaec; padding: 4px 0;font-size: 16px;">
+                            <span>点击查看详情，成品发布时，字数至少要200字，否则百度搜索引擎不予收录</span>
+                            <span style="color: #ccc;font-size: 14px;">2020-08-05</span>
+                        </a><a data-name="4" onClick="tgCk(this,this.getAttribute(&#39;data-name&#39;))" style="display: block; border-bottom: 1px solid #e7eaec; padding: 4px 0;font-size: 16px;">
+                            <span>点击查看详情，关于定制单子</span>
+                            <span style="color: #ccc;font-size: 14px;">2020-08-08</span>
+                        </a><a data-name="5" onClick="tgCk(this,this.getAttribute(&#39;data-name&#39;))" style="display: block; border-bottom: 1px solid #e7eaec; padding: 4px 0;font-size: 16px;">
+                            <span>重要通知！！！凡事注册了此网站的技术第一时间加微信longmaoservice这是负责结算费用的，朋友圈也有订单</span>
+                            <span style="color: #ccc;font-size: 14px;">2020-08-10</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        
+    </div>
+
+    <script src="jquery.min.js"></script>
+    <script src="bootstrap.min.js"></script>
+    <script src="jquery.flot.js"></script>
+    <!-- 遮罩层 -->
+    <script src="jquery.blockUI.js"></script>
+    <script src="icheck.min.js"></script>
+    <script src="layer.min.js"></script>
+    <script src="layui.js"></script>
+    <script src="common.js"></script>
+    <script src="ry-ui.js"></script>
+    <script> var ctx = "\/"; </script>
+    
+    <script src="jquery.sparkline.min.js"></script>
+
+    
+    <script src="echarts-all.js"></script>
+
+    <script type="text/javascript">
+        var prefix = ctx + "erp/order";
+        var ddy = null;
+        var ddn = null;
+
+        function tgCk(ev, name) {
+            var url = "/system/notice/show/" + name;
+            $.modal.open("通知公告", url);
+        }
+        function tb(elId, title, data) {
+            var x = [];
+            var y = [];
+            if (!data) {return}
+            for (var i = 0; i < data.length; i++) {
+                x.push(data[i]['od_date']);
+                y.push(data[i]['pz']);
+            }
+            var lineChart = echarts.init(document.getElementById(elId));
+            var lineoption = {
+                title : {
+                    text: title
+                },
+                tooltip : {
+                    trigger: 'axis'
+                },
+                grid:{
+                    x:40,
+                    y2:24
+                },
+                calculable : true,
+                xAxis : [
+                    {
+                        type : 'category',
+                        boundaryGap : false,
+                        data : x
+                    }
+                ],
+                yAxis : [
+                    {
+                        type : 'value',
+                        axisLabel : {
+                            formatter: '{value}'
+                        }
+                    }
+                ],
+                series : [
+                    {
+                        name:title,
+                        type:'line',
+                        data: y,
+                        markPoint : {
+                            data : [
+                                {type : 'max', name: '最大值'},
+                                {type : 'min', name: '最小值'}
+                            ]
+                        },
+                        markLine : {
+                            data : [
+                                {type : 'average', name: '平均值'}
+                            ]
+                        }
+                    }
+                ]
+            };
+            lineChart.setOption(lineoption);
+            $(window).resize(lineChart.resize);
+        }
+	    $(document).ready(function () {
+            tb("echarts-line-chart1", "", JSON.parse(ddy));
+            tb("echarts-line-chart2", "", JSON.parse(ddn));
+	    });
+    </script>
+
+
+</body></html>

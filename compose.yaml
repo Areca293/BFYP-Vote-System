@@ -1,0 +1,57 @@
+name: bfyp-voting
+
+services:
+  db:
+    image: mysql:8.0.46
+    command:
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    environment:
+      MYSQL_DATABASE: sprvtppxxthsg5500a5zb
+      MYSQL_USER: &database_user bfyp
+      MYSQL_PASSWORD: &database_password "${BFYP_DB_PASSWORD:-bfyp-local-demo}"
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data-utf8mb4:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-voting.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1
+          --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}"
+          --execute='SELECT 1 FROM toupiaobiaoti_info LIMIT 1'
+      start_period: 45s
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build:
+      context: ./yuanma/tppxServer
+      dockerfile_inline: |
+        FROM maven:3.9.13-eclipse-temurin-8-noble AS build
+        WORKDIR /build
+        COPY pom.xml .
+        COPY src ./src
+        RUN mvn -B -ntp package
+
+        FROM eclipse-temurin:8-jre-noble
+        WORKDIR /app
+        COPY --from=build /build/target/sprVtppxxthsg5500A5ZB-1.0-SNAPSHOT.jar /app/app.jar
+        COPY --from=build /build/src/main/resources/static/file ./src/main/resources/static/file
+        ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/sprvtppxxthsg5500a5zb?useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2b8"
+      SPRING_DATASOURCE_USERNAME: *database_user
+      SPRING_DATASOURCE_PASSWORD: *database_password
+    ports:
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - uploaded-files:/app/src/main/resources/static/file
+
+volumes:
+  mysql-data-utf8mb4:
+  uploaded-files:

@@ -1,0 +1,62 @@
+{
+    "pages": [
+        "pages/user/index",
+        "pages/index/index",
+        "pages/xinwentongzhi/index",
+		"pages/liuyanbanadd/index",
+		"pages/liuyanbanlist/index",
+		"pages/login/index",
+		"pages/resetPass/index",
+        "pages/shoucangjilulist2/index",
+        "pages/paperPage/index",
+        "pages/regUser/index",
+
+     
+        "pages/score/index",
+
+		
+        "pages/userinfo/index"
+    ],
+    "permission": {
+        "scope.userLocation": {
+          "desc": "你的位置信息将用于小程序位置接口的效果展示"
+        }
+      },
+    "window": {
+        "backgroundTextStyle": "light",
+        "navigationBarBackgroundColor": "#fff",
+        "navigationBarTitleText": "投票评选系统",
+        "navigationBarTextStyle": "black"
+    },
+    "tabBar": {
+        "color": "#999",
+        "selectedColor": "#1296DB",
+        "backgroundColor": "#fafafa",
+        "position": "bottom",
+        "borderStyle": "black",
+        "list": [
+            {
+                "pagePath": "pages/index/index",
+                "text": "首页",
+                "iconPath": "icons/home.png",
+                "selectedIconPath": "icons/home_active.png"
+            },
+			
+			{
+			    "pagePath": "pages/paperPage/index",
+			    "text": "投票",
+			    "iconPath": "icons/hsgcd2.png",
+			    "selectedIconPath": "icons/hsgcd2_active.png" 
+			},
+			
+            {
+                "pagePath": "pages/user/index",
+                "text": "我的",
+                "iconPath": "icons/my.png",
+                "selectedIconPath": "icons/my_active.png"
+            }
+        ]
+    },
+    "style": "v2",
+    "sitemapLocation": "sitemap.json"
+}

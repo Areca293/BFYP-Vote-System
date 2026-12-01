@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<!-- saved from url=(0037)http://bishebangstudio.cn/erp/ddxx/js -->
+<html lang="zh" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+	
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="keywords" content="">
+	<meta name="description" content="">
+	<title>列表</title>
+	<link rel="shortcut icon" href="http://bishebangstudio.cn/erp/ddxx/favicon.ico">
+	<link href="./bootstrap.min.css" rel="stylesheet">
+	<link href="./font-awesome.min.css" rel="stylesheet">
+	<!-- bootstrap-table 表格插件样式 -->
+	<link href="./bootstrap-table.min.css" rel="stylesheet">
+	<link href="./animate.css" rel="stylesheet">
+	<link href="./style(2).css" rel="stylesheet">
+	<link href="./ry-ui(1).css" rel="stylesheet">
+
+    
+    <link href="./bootstrap-datetimepicker.min.css" rel="stylesheet">
+
+    
+    <link href="./select2.min.css" rel="stylesheet">
+    <link href="./select2-bootstrap.css" rel="stylesheet">
+
+<link rel="stylesheet" href="./layer.css" id="layuicss-layer"><link rel="stylesheet" href="./style(1).css" id="layuicss-thememoonstylecss"></head>
+<body class="gray-bg">
+     <input id="usZfb" value="zyyxheshen@163.com" type="hidden">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>订单编号：</label>
+                                <input type="text" name="ddbh">
+                            </li>
+                            <li>
+                                <label>项目名称：</label>
+                                <input type="text" name="xmmc">
+                            </li>
+                            <li>
+                                <label>学校：</label>
+                                <input type="text" name="xx">
+                            </li>
+                            <li>
+                                <label>客户信息：</label>
+                                <input type="text" name="khxx">
+                            </li>
+                            <li>
+                                <label>订单状态：</label>
+                                <select name="ddzt">
+                                    <option value="">请选择订单状态</option>
+                                    <option value="已派单">已派单</option>
+                                    <option value="已完成">已完成</option>
+                                    <option value="技术待结算">技术待结算</option>
+                                    <option value="技术已结算">技术已结算</option>
+                                    <option value="订单失败">订单失败</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label>下单时间：</label>
+                                <input autocomplete="off" name="xdsj" placeholder="yyyy-MM-dd" type="text">
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onClick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onClick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            
+            <div class="col-sm-12 select-table table-striped">
+                <div class="bootstrap-table"><div class="fixed-table-toolbar"><div class="bs-bars pull-left"><div class="btn-group-sm" id="toolbar" role="group">
+                
+            </div></div><div class="columns columns-right btn-group pull-right"><button class="btn btn-default btn-outline" type="button" name="showSearch" title="搜索"><i class="glyphicon glyphicon-search"></i></button><button class="btn btn-default btn-outline" type="button" name="refresh" title="刷新"><i class="glyphicon glyphicon-refresh icon-refresh"></i></button><button class="btn btn-default btn-outline" type="button" name="toggle" title="切换"><i class="glyphicon glyphicon-list-alt icon-list-alt"></i></button><div class="keep-open btn-group" title="列"><button type="button" class="btn btn-default btn-outline dropdown-toggle" data-toggle="dropdown"><i class="glyphicon glyphicon-th icon-th"></i> <span class="caret"></span></button><ul class="dropdown-menu" role="menu"><li><label><input type="checkbox" data-field="id" value="1"> 备注</label></li><li><label><input type="checkbox" data-field="2" value="2" checked="checked"> 操作</label></li><li><label><input type="checkbox" data-field="ddbh" value="3" checked="checked"> 订单编号</label></li><li><label><input type="checkbox" data-field="xmmc" value="4" checked="checked"> 项目名称</label></li><li><label><input type="checkbox" data-field="xx" value="5" checked="checked"> 学校</label></li><li><label><input type="checkbox" data-field="ddzt" value="6" checked="checked"> 订单状态</label></li><li><label><input type="checkbox" data-field="jsfy" value="7" checked="checked"> 收入</label></li><li><label><input type="checkbox" data-field="xdsj" value="8" checked="checked"> 下单时间</label></li><li><label><input type="checkbox" data-field="kfid" value="9" checked="checked"> 客服信息</label></li><li><label><input type="checkbox" data-field="cpxx" value="10" checked="checked"> 成品信息</label></li><li><label><input type="checkbox" data-field="bz" value="11" checked="checked"> 备注</label></li></ul></div></div></div><div class="fixed-table-container" style="padding-bottom: 0px;"><div class="fixed-table-header" style="display: none;"><table></table></div><div class="fixed-table-body"><div class="fixed-table-loading" style="top: 41px; display: none;">正在努力地加载数据中，请稍候……</div><table id="bootstrap-table" class="table table-hover"><thead><tr><th class="bs-checkbox " style="width: 36px; " data-field="0" tabindex="0"><div class="th-inner "><input name="btSelectAll" type="checkbox"></div><div class="fht-cell"></div></th><th style="text-align: center; width: 180px; " data-field="2" tabindex="0"><div class="th-inner ">操作</div><div class="fht-cell"></div></th><th style="" data-field="ddbh" tabindex="0"><div class="th-inner ">订单编号</div><div class="fht-cell"></div></th><th style="" data-field="xmmc" tabindex="0"><div class="th-inner ">项目名称</div><div class="fht-cell"></div></th><th style="" data-field="xx" tabindex="0"><div class="th-inner ">学校</div><div class="fht-cell"></div></th><th style="" data-field="ddzt" tabindex="0"><div class="th-inner ">订单状态</div><div class="fht-cell"></div></th><th style="" data-field="jsfy" tabindex="0"><div class="th-inner ">收入</div><div class="fht-cell"></div></th><th style="" data-field="xdsj" tabindex="0"><div class="th-inner ">下单时间</div><div class="fht-cell"></div></th><th style="" data-field="kfid" tabindex="0"><div class="th-inner ">客服信息</div><div class="fht-cell"></div></th><th style="" data-field="cpxx" tabindex="0"><div class="th-inner ">成品信息</div><div class="fht-cell"></div></th><th style="" data-field="bz" tabindex="0"><div class="th-inner ">备注</div><div class="fht-cell"></div></th></tr></thead><tbody><tr data-index="0"><td class="bs-checkbox "><input data-index="0" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;74&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">Z23376</td><td style="">微信图书馆选座</td><td style="">普洱学院</td><td style="">已派单</td><td style="">450</td><td style="">2022-09-14</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="1"><td class="bs-checkbox "><input data-index="1" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;649&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K23560</td><td style="">基于WEB的高校人力资源管理系统的设计与实现</td><td style="">晋中信息学院（山西农业）</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-06</td><td style="">张强管理员-1286823013</td><td style="">-</td><td style="">-</td></tr><tr data-index="2"><td class="bs-checkbox "><input data-index="2" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;862&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K23852</td><td style="">在线考试</td><td style="">山西农业大学  晋中信息学院</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-19</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="3"><td class="bs-checkbox "><input data-index="3" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;867&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K23857</td><td style="">学生综合测评</td><td style="">山西农业大学  晋中信息学院</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-19</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="4"><td class="bs-checkbox "><input data-index="4" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;884&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K23886</td><td style="">论文投稿系统</td><td style="">山西农业大学  晋中信息学院</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-20</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="5"><td class="bs-checkbox "><input data-index="5" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;984&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K23086</td><td style="">jsp教务排课</td><td style="">山西农业大学  晋中信息学院</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-26</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="6"><td class="bs-checkbox "><input data-index="6" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;1025&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">K21329</td><td style="">智能信息医疗服务系统的设计与实现</td><td style="">晋中信息学院（山西农业）</td><td style="">已派单</td><td style="">300</td><td style="">2022-11-28</td><td style="">张强管理员-1286823013</td><td style="">-</td><td style="">-</td></tr><tr data-index="7"><td class="bs-checkbox "><input data-index="7" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "></td><td style="">M21137</td><td style="">高效竞赛</td><td style="">山西农业大学  晋中信息学院</td><td style="">技术待结算</td><td style="">300</td><td style="">2022-12-02</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="8"><td class="bs-checkbox "><input data-index="8" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;1159&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">M21190</td><td style="">服装代购</td><td style="">江西服装学院</td><td style="">已派单</td><td style="">300</td><td style="">2022-12-06</td><td style="">孔工管理员-3458532993</td><td style="">-</td><td style="">-</td></tr><tr data-index="9"><td class="bs-checkbox "><input data-index="9" name="btSelectItem" type="checkbox"></td><td style="text-align: center; width: 180px; "><a class="btn btn-danger btn-xs" href="javascript:void(0)" onClick="tsyh(&#39;1222&#39;)"><i class="fa fa-edit"></i>可报账</a></td><td style="">M21222</td><td style="">预定，基于JSP的晋中信息学院网站设计与实现</td><td style="">晋中信息学院（山西农业）</td><td style="">已派单</td><td style="">300</td><td style="">2022-12-12</td><td style="">张强管理员-1286823013</td><td style="">-</td><td style="">-</td></tr></tbody></table></div><div class="fixed-table-footer" style="display: none;"><table><tbody><tr></tr></tbody></table></div><div class="fixed-table-pagination" style="display: block;"><div class="pull-left pagination-detail"><span class="pagination-info">第 1 到 10 条，共  16 条记录。</span><span class="page-list"><span class="btn-group dropup"><button type="button" class="btn btn-default btn-outline dropdown-toggle" data-toggle="dropdown"><span class="page-size">10</span> <span class="caret"></span></button><ul class="dropdown-menu" role="menu"><li class="active"><a href="javascript:void(0)">10</a></li><li><a href="javascript:void(0)">25</a></li></ul></span> 条记录每页</span></div><div class="pull-right pagination"><ul class="pagination pagination-outline"><li class="page-pre disabled"><a href="javascript:void(0)">‹</a></li><li class="page-number active"><a href="javascript:void(0)">1</a></li><li class="page-number"><a href="javascript:void(0)">2</a></li><li class="page-next"><a href="javascript:void(0)">›</a></li></ul></div></div></div></div><div class="clearfix"></div>
+            </div>
+        </div>
+    </div>
+    
+	<script>
+		Date.prototype.format = function (format) {
+			var args = {
+				"M+": this.getMonth() + 1,
+				"d+": this.getDate(),
+				"h+": this.getHours(),
+				"m+": this.getMinutes(),
+				"s+": this.getSeconds(),
+				"q+": Math.floor((this.getMonth() + 3) / 3),  //quarter
+				"S": this.getMilliseconds()
+			};
+			if (/(y+)/.test(format))
+				format = format.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+			for (var i in args) {
+				var n = args[i];
+				if (new RegExp("(" + i + ")").test(format))
+					format = format.replace(RegExp.$1, RegExp.$1.length == 1 ? n : ("00" + n).substr(("" + n).length));
+			}
+			return format;
+		};
+	</script>
+    <a id="scroll-up" href="http://bishebangstudio.cn/erp/ddxx/js#" class="btn btn-sm display" style="cursor: pointer; display: none; position: fixed; right: 15px; bottom: 5px;"><i class="fa fa-angle-double-up"></i></a>
+	<script src="./jquery.min.js"></script>
+	<script src="./bootstrap.min.js"></script>
+	<!-- bootstrap-table 表格插件 -->
+	<script src="./bootstrap-table.min.js"></script>
+	<script src="./bootstrap-table-zh-CN.min.js"></script>
+	<script src="./bootstrap-table-mobile.js"></script>
+	<script src="./bootstrap-table-toolbar.min.js"></script>
+	<script src="./bootstrap-table-fixed-columns.js"></script>
+	<!-- jquery-validate 表单验证插件 -->
+	<script src="./jquery.validate.min.js"></script>
+	<script src="./messages_zh.min.js"></script>
+	<script src="./jquery.validate.extend.js"></script>
+	<!-- jquery-validate 表单树插件 -->
+	<script src="./bootstrap-treetable.js"></script>
+	<!-- jquery-export 表格导出插件 -->
+	<script src="./bootstrap-table-export.js"></script>
+	<script src="./tableExport.js"></script>
+	<!-- 遮罩层 -->
+	<script src="./jquery.blockUI.js"></script>
+    <script src="./icheck.min.js"></script>
+	<script src="./layer.min.js"></script>
+	<script src="./layui.js"></script>
+	<script src="./common.js"></script>
+	<script src="./ry-ui.js"></script>
+	<script>
+		var ctx = "\/";
+		function stopScrollFun(evt) {
+			evt = evt || window.event;
+			if(evt.preventDefault) {
+				// Firefox
+				evt.preventDefault();
+				evt.stopPropagation();
+			} else {
+				// IE
+				evt.cancelBubble=true;
+				evt.returnValue = false;
+			}
+			return false;
+		};
+		$("input[type=number]").on('mousewheel', stopScrollFun);
+	</script>
+
+		<div class="container">
+			<div class="small text-center text-muted">
+				资料仅供参考学习交流使用，请勿做其他非法用途，转载必究，
+				如果有其他侵犯您的权利或有损您的利益，请联系本站，经查实我们会立刻进行修正！版权所有, 严禁转载
+			</div>
+			<div class="small text-center text-muted">
+				客服服务时间: 09:00-22:30(周一至周日)
+			</div>
+			<div class="small text-center text-muted">
+				Copyright © 2022 - 程序邦 <a style="color: #6c757d !important;" href="https://beian.miit.gov.cn/">琼ICP备2022007799号-1</a>
+			</div>
+		</div>
+	
+     
+    <script src="./bootstrap-datetimepicker.min.js"></script>
+
+     
+    <script src="./select2.min.js"></script>
+
+
+    <script>
+        var editFlag = "hidden";
+        var removeFlag = "hidden";
+        var prefix = ctx + "erp/ddxx";
+        var userInfos = [{"searchValue":null,"createBy":"admin","createTime":"2021-08-20 13:23:18","updateBy":"kongguanliyuan","updateTime":"2022-12-14 03:57:04","remark":"\u5B54\u670B\u6210\u989D\u7BA1\u7406\u5458\u8D26\u6237","params":{},"userId":325,"deptId":200,"parentId":null,"roleId":null,"loginName":"kongguanliyuan","userName":"\u5B54\u5DE5\u7BA1\u7406\u5458","userType":"00","email":"3458532993@qq.com","phonenumber":"13561872965","sex":"0","avatar":"","password":"a620313d695272f18b867583e2197c3e","salt":"b522af","status":"0","delFlag":"0","loginIp":"127.0.0.1","loginDate":"2022-12-14T11:57:05.000+08:00","usIndex":"00002","usQq":"3458532993","usZfb":"13561872965","usScjs":"\u7BA1\u7406\u5458","yzmCode":null,"dept":{"searchValue":null,"createBy":null,"createTime":null,"updateBy":null,"updateTime":null,"remark":null,"params":{},"deptId":200,"parentId":null,"ancestors":null,"deptName":null,"orderNum":null,"leader":null,"phone":null,"email":null,"status":null,"delFlag":null,"parentName":null},"roles":[],"roleIds":null,"postIds":null,"admin":false},{"searchValue":null,"createBy":"admin","createTime":"2021-08-23 01:06:46","updateBy":"","updateTime":"2022-12-11 14:45:00","remark":"\u5F20\u5F3A\u7BA1\u7406\u5458","params":{},"userId":327,"deptId":200,"parentId":null,"roleId":null,"loginName":"zhangqiangguanliyuan","userName":"\u5F20\u5F3A\u7BA1\u7406\u5458","userType":"00","email":"18353606@163.com","phonenumber":"13561411965","sex":"0","avatar":"","password":"9d2280c5705070fcd3a7bab0914369d5","salt":"26609f","status":"0","delFlag":"0","loginIp":"127.0.0.1","loginDate":"2022-12-11T22:45:00.000+08:00","usIndex":null,"usQq":"1286823013","usZfb":"18805425285","usScjs":"\u65E0","yzmCode":null,"dept":{"searchValue":null,"createBy":null,"createTime":null,"updateBy":null,"updateTime":null,"remark":null,"params":{},"deptId":200,"parentId":null,"ancestors":null,"deptName":null,"orderNum":null,"leader":null,"phone":null,"email":null,"status":null,"delFlag":null,"parentName":null},"roles":[],"roleIds":null,"postIds":null,"admin":false},{"searchValue":null,"createBy":"admin","createTime":"2020-07-16 00:58:15","updateBy":"admin","updateTime":"2021-08-26 13:30:49","remark":"\u5B54\u670B\u6210\u5BA2\u670D\u5E10\u53F7","params":{},"userId":109,"deptId":202,"parentId":null,"roleId":null,"loginName":"kefu1","userName":"\u5B54\u670B\u6210\u5BA2\u670D","userType":"00","email":"18353623706@16.com","phonenumber":"18805425280","sex":"0","avatar":"","password":"ca6c0e72d217c0de376764c17a49191e","salt":"428fdc","status":"0","delFlag":"0","loginIp":"111.37.117.205","loginDate":"2021-08-26T21:30:49.000+08:00","usIndex":"009","usQq":"qq3458532993","usZfb":"18805425285","usScjs":"\u5BA2\u670D","yzmCode":null,"dept":{"searchValue":null,"createBy":null,"createTime":null,"updateBy":null,"updateTime":null,"remark":null,"params":{},"deptId":202,"parentId":null,"ancestors":null,"deptName":null,"orderNum":null,"leader":null,"phone":null,"email":null,"status":null,"delFlag":null,"parentName":null},"roles":[],"roleIds":null,"postIds":null,"admin":false},{"searchValue":null,"createBy":"admin","createTime":"2021-08-21 05:39:50","updateBy":"admin","updateTime":"2021-08-23 00:42:45","remark":"\u5F20\u5F3A\u5BA2\u670D","params":{},"userId":326,"deptId":202,"parentId":null,"roleId":null,"loginName":"zhangkefu","userName":"\u5F20\u5F3A\u5BA2\u670D","userType":"00","email":"452608069@qq.com","phonenumber":"19905425285","sex":"0","avatar":"","password":"25b67028a50d49efac2802a89042c76c","salt":"e61c16","status":"0","delFlag":"0","loginIp":"111.37.144.56","loginDate":"2021-08-22T22:13:00.000+08:00","usIndex":"0","usQq":"452608069","usZfb":"18805425285","usScjs":"\u65E0","yzmCode":null,"dept":{"searchValue":null,"createBy":null,"createTime":null,"updateBy":null,"updateTime":null,"remark":null,"params":{},"deptId":202,"parentId":null,"ancestors":null,"deptName":null,"orderNum":null,"leader":null,"phone":null,"email":null,"status":null,"delFlag":null,"parentName":null},"roles":[],"roleIds":null,"postIds":null,"admin":false},{"searchValue":null,"createBy":"admin","createTime":"2021-09-02 02:59:46","updateBy":"","updateTime":"2021-09-15 13:56:13","remark":null,"params":{},"userId":330,"deptId":202,"parentId":null,"roleId":null,"loginName":"fupeng","userName":"fupeng","userType":"00","email":"1286823013@qq.com","phonenumber":"18009603493","sex":"0","avatar":"","password":"99b9606ece6ecab3afca82a26637cb77","salt":"c2c714","status":"0","delFlag":"0","loginIp":"111.37.145.124","loginDate":"2021-09-15T21:56:13.000+08:00","usIndex":null,"usQq":"1286823013","usZfb":"1286823013","usScjs":"\u65E0","yzmCode":null,"dept":{"searchValue":null,"createBy":null,"createTime":null,"updateBy":null,"updateTime":null,"remark":null,"params":{},"deptId":202,"parentId":null,"ancestors":null,"deptName":null,"orderNum":null,"leader":null,"phone":null,"email":null,"status":null,"delFlag":null,"parentName":null},"roles":[],"roleIds":null,"postIds":null,"admin":false}];
+        function sccp(id) { // 上传成品
+            ccp(id);
+        }
+        function qrkjs(id) { // 确认可结算
+            xxxx("确认可结算吗？", "/qrkjs", id);
+        }
+        function tsyh() {
+            $.modal.alert("联系客服更改订单状态！才可以报账", 'error');
+        }
+        function ccp(id) {
+            $.ajax({
+                url: prefix + '/sfycp?id=' + id,
+                type: 'get',
+                success: function (data) {
+                    if (data.code == 500) {
+                        $.modal.alert(data.msg, 'error');
+                        return;
+                    }
+                    if (data.data < 1) {
+                        $.modal.openTab("添加成品", ctx + "sy/sy.php");
+                    } else {
+                        $.modal.openTab("编辑成品", ctx + "erp/info" + '/edit/' + data.data + '?ddId=' + id);
+                    }
+                },
+                error: function () {
+                    $.modal.alert("服务器异常!", 'error');
+                }
+            });
+        }
+        function openInfo(id, cpid) {
+            $.modal.openTab("查看成品", ctx + "erp/sp/editPage/" + cpid);
+        }
+        var djll = false;
+        function xxxx(msg, url, id) {
+            if (djll) {
+                return;
+            }
+            $.modal.confirm(msg, function() {
+                djll = true;
+                $.ajax({
+                    url: prefix + url,
+                    type: 'post',
+                    dataType: 'json',
+                    data: {id: id},
+                    success: function (data) {
+                        djll = false;
+                        if (data.code == 500) {
+                            $.modal.alert(data.msg, 'error');
+                            return;
+                        }
+                        $.modal.alert("成功!");
+                        $.table.refresh("bootstrap-table");
+                    },
+                    error: function () {
+                        $.modal.alert("服务器异常!", 'error');
+                        djll = false;
+                    }
+                });
+            });
+        }
+        $(function() {
+            var options = {
+                url: prefix + "/listjs",
+                modalName: "订单信息",
+                columns: [{
+                    checkbox: true
+                },
+                    {
+                        field: 'id',
+                        title: '备注',
+                        visible: false
+                    },
+                    {
+                        title: '操作',
+                        align: 'center',
+                        width: '180px',
+                        formatter: function(value, row, index) {
+                            var actions = [];
+                            var ddzt = row['ddzt'];
+                            if (ddzt == '已派单') {
+                                actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="tsyh(\'' + row.id + '\')"><i class="fa fa-edit"></i>可报账</a>');
+                            } else if (ddzt == '已完成') {
+                                if (row['xysccp'] == 2) {
+                                    actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="sccp(\'' + row.id + '\')"><i class="fa fa-edit"></i>上传成品</a>&nbsp;');
+                                }
+                                actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="qrkjs(\'' + row.id + '\')"><i class="fa fa-edit"></i>可报账</a>');
+                            }
+                            return actions.join('');
+                        }
+                    },
+                    {
+                        field: 'ddbh',
+                        title: '订单编号'
+                    },
+                {
+                    field: 'xmmc', 
+                    title: '项目名称'
+                },
+                {
+                    field: 'xx', 
+                    title: '学校'
+                },
+                {
+                    field: 'ddzt', 
+                    title: '订单状态'
+                },
+                {
+                    field: 'jsfy', 
+                    title: '收入'
+                },
+                {
+                    field: 'xdsj', 
+                    title: '下单时间'
+                },
+                    {
+                        field: 'kfid',
+                        title: '客服信息',
+                        formatter: function (value, row, index) {
+                            if (value && value > 0) {
+                                var is = userInfos.filter(item => item.userId == value);
+                                if (is.length > 0) {
+                                    return is[0].userName + "-" + is[0].usQq;
+                                }
+                                return '-';
+                            }
+                            return "-";
+                        }
+                    },
+                {
+                    field: 'cpxx',
+                    title: '成品信息',
+                    formatter: function (value, row, index) {
+                        if (value && value > 0) {
+                            return '<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="openInfo(\'' + row.id + '\', \'' + value + '\')"><i class="fa fa-edit"></i>查看成品</a>';
+                        }
+                        return "-";
+                    }
+                },
+                {
+                    field: 'bz', 
+                    title: '备注',
+                    formatter: function (value, row, index) {
+                        if (value == null) {
+                            return "-";
+                        }
+                        if (value.length < 15) {
+                            return value;
+                        }
+                        return "<div title='"+value+"'>"+value.substr(0, 15)+"...</div>"
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+        $("input[name='xdsj']").datetimepicker({
+            format: "yyyy-mm-dd",
+            minView: "month",
+            autoclose: true
+        });
+        var usZfb = $("#usZfb").val();
+        function tx() {
+            if (usZfb.length < 2) {
+                $.modal.alert('请点击点击右上角头像个人中心添加支付宝账号！', 'error');
+                setTimeout(function () {
+                    tx();
+                }, 10000);
+                return;
+            }
+        }
+        tx();
+    </script><div class="datetimepicker datetimepicker-dropdown-bottom-right dropdown-menu" style="left: 96.625px; z-index: 1010;"><div class="datetimepicker-minutes" style="display: none;"><table class=" table-condensed"><thead><tr><th class="prev" style="visibility: visible;"><i class="glyphicon icon-arrow-left"></i></th><th colspan="5" class="switch">14 十二月 2022</th><th class="next" style="visibility: visible;"><i class="glyphicon icon-arrow-right"></i></th></tr></thead><tbody><tr><td colspan="7"><span class="minute">17:00</span><span class="minute">17:05</span><span class="minute">17:10</span><span class="minute">17:15</span><span class="minute active">17:20</span><span class="minute">17:25</span><span class="minute">17:30</span><span class="minute">17:35</span><span class="minute">17:40</span><span class="minute">17:45</span><span class="minute">17:50</span><span class="minute">17:55</span></td></tr></tbody><tfoot><tr><th colspan="7" class="today" style="display: none;">今天</th></tr><tr><th colspan="7" class="clear" style="display: none;">清除</th></tr></tfoot></table></div><div class="datetimepicker-hours" style="display: none;"><table class=" table-condensed"><thead><tr><th class="prev" style="visibility: visible;"><i class="glyphicon icon-arrow-left"></i></th><th colspan="5" class="switch">14 十二月 2022</th><th class="next" style="visibility: visible;"><i class="glyphicon icon-arrow-right"></i></th></tr></thead><tbody><tr><td colspan="7"><span class="hour">0:00</span><span class="hour">1:00</span><span class="hour">2:00</span><span class="hour">3:00</span><span class="hour">4:00</span><span class="hour">5:00</span><span class="hour">6:00</span><span class="hour">7:00</span><span class="hour">8:00</span><span class="hour">9:00</span><span class="hour">10:00</span><span class="hour">11:00</span><span class="hour">12:00</span><span class="hour">13:00</span><span class="hour">14:00</span><span class="hour">15:00</span><span class="hour">16:00</span><span class="hour active">17:00</span><span class="hour">18:00</span><span class="hour">19:00</span><span class="hour">20:00</span><span class="hour">21:00</span><span class="hour">22:00</span><span class="hour">23:00</span></td></tr></tbody><tfoot><tr><th colspan="7" class="today" style="display: none;">今天</th></tr><tr><th colspan="7" class="clear" style="display: none;">清除</th></tr></tfoot></table></div><div class="datetimepicker-days" style="display: block;"><table class=" table-condensed"><thead><tr><th class="prev" style="visibility: visible;"><i class="glyphicon icon-arrow-left"></i></th><th colspan="5" class="switch">十二月 2022</th><th class="next" style="visibility: visible;"><i class="glyphicon icon-arrow-right"></i></th></tr><tr><th class="dow">日</th><th class="dow">一</th><th class="dow">二</th><th class="dow">三</th><th class="dow">四</th><th class="dow">五</th><th class="dow">六</th></tr></thead><tbody><tr><td class="day old">27</td><td class="day old">28</td><td class="day old">29</td><td class="day old">30</td><td class="day">1</td><td class="day">2</td><td class="day">3</td></tr><tr><td class="day">4</td><td class="day">5</td><td class="day">6</td><td class="day">7</td><td class="day">8</td><td class="day">9</td><td class="day">10</td></tr><tr><td class="day">11</td><td class="day">12</td><td class="day">13</td><td class="day active">14</td><td class="day">15</td><td class="day">16</td><td class="day">17</td></tr><tr><td class="day">18</td><td class="day">19</td><td class="day">20</td><td class="day">21</td><td class="day">22</td><td class="day">23</td><td class="day">24</td></tr><tr><td class="day">25</td><td class="day">26</td><td class="day">27</td><td class="day">28</td><td class="day">29</td><td class="day">30</td><td class="day">31</td></tr><tr><td class="day new">1</td><td class="day new">2</td><td class="day new">3</td><td class="day new">4</td><td class="day new">5</td><td class="day new">6</td><td class="day new">7</td></tr></tbody><tfoot><tr><th colspan="7" class="today" style="display: none;">今天</th></tr><tr><th colspan="7" class="clear" style="display: none;">清除</th></tr></tfoot></table></div><div class="datetimepicker-months" style="display: none;"><table class="table-condensed"><thead><tr><th class="prev" style="visibility: visible;"><i class="glyphicon icon-arrow-left"></i></th><th colspan="5" class="switch">2022</th><th class="next" style="visibility: visible;"><i class="glyphicon icon-arrow-right"></i></th></tr></thead><tbody><tr><td colspan="7"><span class="month">一月</span><span class="month">二月</span><span class="month">三月</span><span class="month">四月</span><span class="month">五月</span><span class="month">六月</span><span class="month">七月</span><span class="month">八月</span><span class="month">九月</span><span class="month">十月</span><span class="month">十一月</span><span class="month active">十二月</span></td></tr></tbody><tfoot><tr><th colspan="7" class="today" style="display: none;">今天</th></tr><tr><th colspan="7" class="clear" style="display: none;">清除</th></tr></tfoot></table></div><div class="datetimepicker-years" style="display: none;"><table class="table-condensed"><thead><tr><th class="prev" style="visibility: visible;"><i class="glyphicon icon-arrow-left"></i></th><th colspan="5" class="switch">2020-2029</th><th class="next" style="visibility: visible;"><i class="glyphicon icon-arrow-right"></i></th></tr></thead><tbody><tr><td colspan="7"><span class="year ">2019</span><span class="year">2020</span><span class="year">2021</span><span class="year active">2022</span><span class="year">2023</span><span class="year">2024</span><span class="year">2025</span><span class="year">2026</span><span class="year">2027</span><span class="year">2028</span><span class="year">2029</span><span class="year ">2030</span></td></tr></tbody><tfoot><tr><th colspan="7" class="today" style="display: none;">今天</th></tr><tr><th colspan="7" class="clear" style="display: none;">清除</th></tr></tfoot></table></div></div>
+
+</body></html>

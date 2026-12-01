@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="box">
+    <view class="list">
+      <view class="listT">我的投票</view>
+    </view>
+    <view class="boxC">
+      <view>
+      <view wx:for="{{echartsData[2]}}" style="margin-bottom: 20rpx;">
+        {{index+1}}.{{item.toupiaobiaotiInfo.biaoti}}
+        <view>
+        您的选项：{{item.xuanxiangInfo.xuanxiangmingcheng}}
+        </view>
+      </view>
+      </view>
+    </view>
+  </view>
+  <view class="box">
+    <view class="list">
+      <view class="listT">投票统计</view>
+    </view>
+    <view wx:for="{{echartsData[0]}}" wx:for-index="index">
+      <view style="font-size:26rpx;">{{echartsData[1][index].biaoti}}</view>
+    <view class="boxC">  
+      <view class="echartsDetail">
+        <ec-canvas ec="{{ec}}" bind:init="echartInitDetail" data-record="{{echartsData}}" data-index="{{index}}"></ec-canvas>
+        <view>
+        <view style="width:50%;float:left;" wx:for="{{echartsData[3][index]}}" wx:for-item="item2" wx:for-index="index2">
+          <view><view class="circle" style="background-color:{{colorArr[index2]}}"></view><view style="font-size:10px">{{item2}}:比例{{echartsData[6][index][index2]}}</view>
+        </view>
+        </view>
+      </view>
+      </view>
+      <view class="echartsDetail">
+        <ec-canvas ec="{{ec2}}" bind:init="echartInitDetail2" data-record="{{echartsData}}" data-index="{{index}}"></ec-canvas>
+        <view>
+        <view style="width:50%;float:left;" wx:for="{{echartsData[3][index]}}" wx:for-item="item2" wx:for-index="index2">
+          <view><view class="circle" style="background-color:{{colorArr[index2]}}"></view><view style="font-size:10px">{{item2}}:得票数{{echartsData[4][index][index2]}}</view>
+        </view>
+        </view>
+      </view>
+      </view>
+    </view>
+    <view class="boxC">
+      <view class="resultView" style="text-align:left">
+        <rich-text nodes="{{echartsData[6][index]}}" style="font-size:12px"></rich-text>
+      </view>
+    </view>
+  </view>
+  </view>
+    <!-- 新增入口 -->
+    <text class="container-add" bindtap="again">重新投票</text>
+</view>
