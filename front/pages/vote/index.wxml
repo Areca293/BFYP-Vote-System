@@ -1,0 +1,81 @@
+<view class="shell">
+  <view wx:if="{{loading}}" class="panel feedback" aria-live="polite">正在加载投票…</view>
+  <view wx:if="{{error}}" class="panel feedback error" aria-live="polite">
+    <view>{{error}}</view>
+    <button class="btn secondary" bindtap="retry">重新加载</button>
+  </view>
+  <block wx:if="{{detail}}">
+    <view class="panel intro">
+      <view class="row wrap intro-meta">
+        <view class="badge {{detail.poll.state}}">{{detail.poll.stateLabel}}</view>
+        <view class="small accent" wx:if="{{detail.poll.state === 'DRAFT'}}">仅管理者可见</view>
+      </view>
+      <view class="screen-title poll-heading">{{detail.poll.title}}</view>
+      <view wx:if="{{detail.description}}" class="body description">{{detail.description}}</view>
+      <view class="rule-list small">
+        <view wx:if="{{!detail.poll.legacy}}" class="row wrap rule-pill">
+          <text>{{detail.poll.modeLabel}}</text><text>{{detail.poll.anonymous ? '匿名' : '公开参与者'}}</text><text>{{detail.ruleLabel}}</text>
+        </view>
+        <view wx:if="{{detail.begins}}">开始 {{detail.begins}}</view>
+        <view wx:if="{{detail.ends}}">截止 {{detail.ends}}</view>
+        <view wx:if="{{detail.poll.legacy}}">历史数据 · {{detail.poll.timeLabel}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!detail.poll.legacy}}" class="panel ballot">
+      <view class="row between section-head">
+        <view class="section-title">{{detail.poll.state === 'DRAFT' ? '选项预览' : '投票选项'}}</view>
+        <view class="small muted" wx:if="{{detail.canVote}}">已选 {{selected.length}} / {{detail.poll.maxChoices}}</view>
+      </view>
+      <view wx:if="{{detail.selected.length}}" class="selection-confirm small" aria-live="polite">已提交 · 下方标出了你的选择</view>
+      <view class="option-list">
+        <button wx:for="{{options}}" wx:key="id" class="option {{item.chosen ? 'chosen' : ''}} {{detail.poll.maxChoices === 1 ? 'radio' : ''}}"
+          disabled="{{!detail.canVote || busy}}" aria-pressed="{{item.chosen}}" data-id="{{item.id}}" bindtap="choose">
+          <view class="option-check" aria-hidden="true">{{item.chosen ? '✓' : ''}}</view>
+          <text>{{item.text}}</text>
+        </button>
+      </view>
+      <view wx:if="{{actionError}}" class="inline-error" aria-live="polite">{{actionError}}</view>
+      <view wx:if="{{detail.canVote}}" class="ballot-action">
+        <button class="btn primary full" disabled="{{!selected.length || busy}}" loading="{{busy}}" bindtap="submit">提交投票</button>
+      </view>
+      <view wx:elif="{{!signedIn && detail.poll.state === 'OPEN'}}" class="ballot-action">
+        <button class="btn primary full" bindtap="signIn">登录后投票</button>
+      </view>
+      <view wx:elif="{{detail.poll.state === 'SCHEDULED'}}" class="small muted ballot-action">投票开始后可以选择并提交。</view>
+      <view wx:elif="{{detail.poll.state === 'CLOSED' && !detail.selected.length}}" class="small muted ballot-action">投票已结束。</view>
+    </view>
+
+    <view wx:if="{{detail.poll.state !== 'DRAFT'}}" class="panel results">
+      <view class="section-head"><view class="section-title">投票结果</view></view>
+      <block wx:if="{{detail.resultsVisible}}">
+        <view class="result-summary row wrap">
+          <view><text class="stat">{{detail.ballots}}</text><text class="muted small"> 人参与</text></view>
+          <view><text class="stat">{{detail.selections}}</text><text class="muted small"> 项选择</text></view>
+        </view>
+        <view class="small muted result-note">占比按各选项票数除以总选择数计算。{{detail.resultLine ? ' ' + detail.resultLine + '。' : ''}}</view>
+        <view wx:for="{{options}}" wx:key="id" class="result-row">
+          <view class="row between result-label">
+            <view>{{item.text}}</view><text class="small figure">{{item.votes}} 票 · {{item.percentage}}%</text>
+          </view>
+          <view class="result-track" aria-hidden="true"><view class="result-fill" style="width: {{item.percentage}}%;"></view></view>
+        </view>
+        <view wx:if="{{detail.voterNote}}" class="small muted voters">参与者{{detail.ballots > 50 ? '（前 50 位）' : ''}} · {{detail.voterNote}}</view>
+      </block>
+      <view wx:else class="small muted">{{detail.ruleNote}}</view>
+    </view>
+
+    <view wx:if="{{detail.poll.state === 'DRAFT'}}" class="panel management">
+      <view class="section-head"><view class="section-title">草稿管理</view></view>
+      <view class="small muted">发布后投票规则和选项将锁定。</view>
+      <view class="action-row">
+        <button class="btn secondary" disabled="{{busy}}" bindtap="edit">继续编辑</button>
+        <button class="btn primary" disabled="{{busy}}" loading="{{busy}}" bindtap="publish">发布投票</button>
+      </view>
+    </view>
+    <view wx:elif="{{!detail.poll.legacy}}" class="action-row footer-actions">
+      <button class="btn secondary" open-type="share">分享投票</button>
+      <button wx:if="{{detail.manage && detail.poll.state !== 'CLOSED'}}" class="btn secondary danger" disabled="{{busy}}" bindtap="close">提前结束</button>
+    </view>
+  </block>
+</view>

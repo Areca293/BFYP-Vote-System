@@ -1,0 +1,28 @@
+.intro, .ballot, .results, .management { padding: 16px; }
+.intro { border-top: 3px solid #94234f; }
+.intro-meta { gap: 8px; }
+.poll-heading { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.description { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rule-list { margin-top: 14px; color: #625666; }
+.rule-list > view + view { margin-top: 5px; }
+.rule-pill { gap: 6px 12px; }
+.rule-pill text { color: #6b1d3e; background: #faeaf0; padding: 4px 8px; border-radius: 5px; }
+.option-list { display: flex; flex-direction: column; gap: 8px; }
+.option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; width: 100%; margin: 0; text-align: left; color: #251e29; background: #f9f7f8; border: 1px solid #eadfe4; border-radius: 8px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.option[disabled] { opacity: 1; background: #f9f7f8; color: #251e29; }
+.option.chosen { background: #faeaf0; color: #6b1d3e; border-color: #b8336a; }
+.option-check { display: flex; align-items: center; justify-content: center; flex: 0 0 20px; height: 20px; border: 1px solid #ad8f9e; border-radius: 5px; font-size: 13px; }
+.radio .option-check { border-radius: 100%; }
+.chosen .option-check { background: #94234f; border-color: #94234f; color: white; }
+.selection-confirm { color: #6b1d3e; margin-bottom: 10px; }
+.ballot-action, .action-row { margin-top: 14px; }
+.action-row { display: flex; gap: 8px; }
+.action-row .btn { flex: 1; }
+.result-summary { gap: 6px 20px; }
+.result-note { margin: 8px 0 14px; }
+.result-label { gap: 10px; overflow-wrap: anywhere; }
+.result-track { background: #f3e8ed; height: 7px; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+.result-fill { height: 100%; background: #a42b5b; border-radius: 8px; }
+.result-row + .result-row { margin-top: 12px; }
+.figure { flex-shrink: 0; font-variant-numeric: tabular-nums; color: #6b1d3e; }
+.voters { margin-top: 16px; overflow-wrap: anywhere; }

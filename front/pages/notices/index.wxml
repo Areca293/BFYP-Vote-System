@@ -1,0 +1,11 @@
+<view class="shell">
+  <view class="screen-title top-title">公告</view>
+  <view wx:if="{{error}}" class="panel feedback error"><view>{{error}}</view><button class="btn secondary" bindtap="load">重新加载</button></view>
+  <view wx:elif="{{loading && !notices.length}}" class="panel feedback">正在加载公告…</view>
+  <view wx:elif="{{!notices.length}}" class="panel feedback">暂无公告</view>
+  <view wx:for="{{notices}}" wx:key="id" class="panel notice">
+    <view class="section-title">{{item.title}}</view>
+    <view class="small muted">{{item.date}}</view>
+    <view wx:if="{{item.summary}}" class="notice-summary">{{item.summary}}</view>
+  </view>
+</view>

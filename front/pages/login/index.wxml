@@ -1,13 +1,15 @@
-<view class="container">
-
-<view class="login-icon">
-  <image class="login-img" src="/images/banner1.jpg"></image>
-</view>
-
-<view class="login-from">
-  <view class="loginBtnView"> 
-    <button type="primary" bindtap="login">微信登录</button>
-  </view> 
-</view>
-
+<view class="shell">
+  <view class="screen-title top-title">{{register ? '创建投票账号' : '登录 BFYP'}}</view>
+  <view class="panel login-panel">
+    <view class="muted small">{{register ? '使用用户名和密码建立一个投票账号。' : '登录后可发起投票、提交选择并查看个人记录。'}}</view>
+    <label class="field"><text>用户名</text>
+      <input class="input" placeholder="输入用户名" maxlength="255" value="{{name}}" data-field="name" disabled="{{busy}}" bindinput="input" />
+    </label>
+    <label class="field"><text>密码</text>
+      <input class="input" password placeholder="{{register ? '至少 8 字符' : '输入密码'}}" maxlength="255" value="{{password}}" data-field="password" disabled="{{busy}}" bindinput="input" bindconfirm="submit" confirm-type="done" />
+    </label>
+    <view wx:if="{{error}}" class="inline-error" aria-live="polite">{{error}}</view>
+    <button class="btn primary full login-action" loading="{{busy}}" disabled="{{busy}}" bindtap="submit">{{register ? '创建账号' : '登录'}}</button>
+    <button class="btn secondary full login-action" disabled="{{busy}}" bindtap="changeMode">{{register ? '返回登录' : '注册账号'}}</button>
+  </view>
 </view>

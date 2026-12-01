@@ -1,0 +1,2 @@
+.load-more, .feedback navigator { margin-top: 10px; }
+.feedback navigator { display: inline-flex; }

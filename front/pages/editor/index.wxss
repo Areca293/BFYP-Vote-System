@@ -1,0 +1,13 @@
+.form-panel { padding: 16px; }
+.option-field { gap: 8px; }
+.option-field + .option-field { margin-top: 8px; }
+.option-field .input { flex: 1; min-width: 0; }
+.remove { padding: 0 9px; font-size: 13px; }
+.add-option, .save-btn { margin-top: 12px; }
+.segment, .date-fields { display: flex; gap: 8px; }
+.segment .btn, .date-fields picker { flex: 1; min-width: 0; }
+.picker-row { min-height: 46px; gap: 8px; font-size: 14px; }
+.setting-row { min-height: 55px; gap: 10px; padding: 4px 0; }
+.setting-row switch { flex-shrink: 0; margin-right: 0; }
+.date-fields { margin-top: 6px; }
+.date-fields .pick { display: flex; align-items: center; }

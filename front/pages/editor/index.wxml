@@ -1,0 +1,71 @@
+<view class="shell">
+  <view class="screen-title top-title">编辑投票</view>
+  <view wx:if="{{loading}}" class="panel feedback" aria-live="polite">正在读取草稿…</view>
+  <view wx:if="{{loadError}}" class="panel feedback error">
+    <text>{{loadError}}</text><button class="btn secondary" bindtap="loadDraft">重新加载</button>
+  </view>
+  <block wx:if="{{ready}}">
+    <view class="panel form-panel">
+      <view class="section-head"><view class="section-title">投票内容</view></view>
+      <label class="field"><text>标题</text>
+        <input id="poll-title" class="input" value="{{title}}" data-field="title" maxlength="50" placeholder="例如：社团活动安排" bindinput="textInput" />
+      </label>
+      <label class="field"><text>说明 <text class="muted small">选填</text></text>
+        <textarea class="input textarea" value="{{description}}" data-field="description" maxlength="1000" placeholder="补充背景或参与说明" bindinput="textInput" />
+      </label>
+    </view>
+
+    <view class="panel form-panel">
+      <view class="section-head row between"><view class="section-title">选项</view><text class="small muted">{{options.length}} / 20</text></view>
+      <view wx:for="{{options}}" wx:key="key" class="row option-field">
+        <input class="input" aria-label="选项 {{index + 1}}" placeholder="选项 {{index + 1}}" value="{{item.text}}" data-index="{{index}}" maxlength="50" bindinput="editOption" />
+        <button wx:if="{{options.length > 2}}" class="btn secondary remove" aria-label="删除选项 {{index + 1}}" data-index="{{index}}" bindtap="removeOption">删除</button>
+      </view>
+      <button wx:if="{{options.length < 20}}" class="btn secondary full add-option" bindtap="addOption">＋ 添加选项</button>
+    </view>
+
+    <view class="panel form-panel">
+      <view class="section-head"><view class="section-title">参与规则</view></view>
+      <view class="segment">
+        <button class="btn {{!multi ? 'selected' : 'secondary'}}" data-mode="single" bindtap="chooseMode">单选</button>
+        <button class="btn {{multi ? 'selected' : 'secondary'}}" data-mode="multi" bindtap="chooseMode">多选</button>
+      </view>
+      <picker wx:if="{{multi}}" range="{{limits}}" value="{{maximum - 2}}" bindchange="chooseLimit">
+        <view class="picker-row row between"><text>最多可选</text><text class="accent">{{maximum}} 项 ›</text></view>
+      </picker>
+      <view class="setting-row row between">
+        <view><view>匿名投票</view><view class="small muted">统计结果中隐藏参与者姓名</view></view>
+        <switch checked="{{anonymous}}" data-field="anonymous" color="#94234f" aria-label="匿名投票" bindchange="toggle" />
+      </view>
+      <picker range="{{visibility}}" range-key="label" value="{{visibilityIndex}}" bindchange="chooseVisibility">
+        <view class="picker-row row between"><text>结果可见性</text><text class="accent">{{visibility[visibilityIndex].label}} ›</text></view>
+      </picker>
+      <view class="small muted">{{visibility[visibilityIndex].note}}</view>
+    </view>
+
+    <view class="panel form-panel">
+      <view class="section-head"><view class="section-title">投票时间</view></view>
+      <view class="row between setting-row">
+        <view><view>定时开始</view><view class="muted small">{{scheduled ? '到达指定时间后开放' : '发布后立即开始'}}</view></view>
+        <switch checked="{{scheduled}}" data-field="scheduled" color="#94234f" aria-label="定时开始" bindchange="toggle" />
+      </view>
+      <view wx:if="{{scheduled}}" class="field">
+        <text>开始时间</text>
+        <view class="date-fields">
+          <picker mode="date" start="{{today}}" value="{{starts.date}}" data-field="starts.date" bindchange="pickDateTime"><view class="pick input">{{starts.date}}</view></picker>
+          <picker mode="time" value="{{starts.time}}" data-field="starts.time" bindchange="pickDateTime"><view class="pick input">{{starts.time}}</view></picker>
+        </view>
+      </view>
+      <view class="field">
+        <text>截止时间</text>
+        <view class="date-fields">
+          <picker mode="date" start="{{today}}" value="{{ends.date}}" data-field="ends.date" bindchange="pickDateTime"><view class="pick input">{{ends.date}}</view></picker>
+          <picker mode="time" value="{{ends.time}}" data-field="ends.time" bindchange="pickDateTime"><view class="pick input">{{ends.time}}</view></picker>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="inline-error" aria-live="polite">{{error}}</view>
+    <button class="btn primary full save-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="save">保存并预览</button>
+  </block>
+</view>
