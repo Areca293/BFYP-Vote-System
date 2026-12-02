@@ -14,6 +14,7 @@ let shareEnabled = false
 
 global.getCurrentPages = () => pageStack
 global.wx = {
+  getDeviceInfo: () => ({ platform: 'devtools' }),
   getSystemInfoSync: () => ({ platform: 'devtools' }),
   getStorageSync: key => storage.get(key),
   setStorageSync: (key, value) => storage.set(key, value),
@@ -167,6 +168,7 @@ test('normal page controllers create, publish, share, vote, retry and display re
 
 test('expired or absent accounts and empty personal lists render actionable feedback', async () => {
   const api = require('../front/request/votes')
+  delete wx.getDeviceInfo
   api.forgetSession()
   const mine = page('mine')
   mine.onLoad({ scope: 'mine' })

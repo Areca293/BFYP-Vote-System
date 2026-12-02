@@ -24,10 +24,14 @@ Page({
     }
     const run = (this.run || 0) + 1
     this.run = run
-    this.setData({ loading: !this.data.detail, error: '', signedIn: Boolean(api.session()) })
+    const account = api.session()
+    this.setData({ loading: !this.data.detail, error: '', signedIn: Boolean(account) })
     try {
       const detail = await api.request('/votes/' + this.id)
-      if (run === this.run) this.render(detail)
+      if (run !== this.run) return
+      const current = api.session()
+      if (!detail.memberAuthenticated && account && current && account.token === current.token) api.forgetSession()
+      this.render(detail)
     } catch (error) {
       if (run === this.run) {
         this.setData({ error: error.message })
@@ -46,7 +50,6 @@ Page({
   },
 
   render(detail) {
-    if (!detail.memberAuthenticated && api.session()) api.forgetSession()
     const poll = pollCard(detail.poll)
     const previous = this.data.detail && this.data.detail.poll.id === poll.id ? this.data.selected : []
     const selected = detail.selected.length ? detail.selected

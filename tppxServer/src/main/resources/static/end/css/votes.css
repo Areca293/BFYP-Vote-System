@@ -1,0 +1,67 @@
+:root { color-scheme: light; --ink: #251e29; --muted: #625666; --accent: #94234f; --soft: #faeaf0; --line: #e7dde2; --paper: #fff; --ground: #f8f6f7; }
+* { box-sizing: border-box; }
+[v-cloak] { display: none; }
+body { margin: 0; color: var(--ink); background: var(--ground); font: 15px/1.5 system-ui, -apple-system, "PingFang SC", sans-serif; }
+.workspace { max-width: 1280px; margin: auto; padding: 22px; }
+.page-header, .pane-head, .actions, .result-label { display: flex; align-items: center; gap: 12px; }
+.page-header, .pane-head, .result-label { justify-content: space-between; }
+.page-header { margin-bottom: 16px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 26px; }
+h2 { font-size: 18px; }
+h3 { font-size: 15px; margin-top: 16px; }
+p { color: var(--muted); }
+button, .button, input, select, textarea { font: inherit; }
+button, .button { border: 1px solid transparent; border-radius: 6px; min-height: 36px; padding: 6px 12px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: white; }
+.secondary { background: var(--paper); color: var(--accent); border-color: var(--line); }
+.columns { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 1.8fr); gap: 14px; align-items: start; }
+.pane, .totals { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.pane-head { margin-bottom: 8px; }
+.polls, .results { list-style: none; margin: 0; padding: 0; }
+.polls { margin-bottom: 8px; }
+.poll { display: flex; align-items: start; justify-content: space-between; width: 100%; gap: 8px; color: var(--ink); text-align: left; background: transparent; padding: 8px; white-space: normal; }
+.polls li + li { border-top: 1px solid #f1e9ed; }
+.poll:hover, .poll[aria-pressed="true"], .status { background: var(--soft); }
+.poll-name, .detail-title, .description, .result-label { overflow-wrap: anywhere; }
+.status { display: inline-block; flex-shrink: 0; padding: 2px 6px; border-radius: 4px; color: #6b1d3e; font-size: 12px; }
+.detail-title, .description { margin-top: 8px; }
+.description { white-space: pre-wrap; }
+.rules { display: grid; gap: 4px; margin: 12px 0; }
+.rules div { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+.rules dt { color: var(--muted); }
+.rules dd { margin: 0; }
+.results li { margin-top: 8px; }
+.result-label { align-items: start; }
+.result-label span + span { white-space: nowrap; color: #6b1d3e; font-variant-numeric: tabular-nums; }
+.track { height: 7px; background: #f3e8ed; border-radius: 6px; margin-top: 4px; }
+.track div { height: 100%; border-radius: inherit; background: var(--accent); }
+.error, .message { padding: 9px 12px; border-radius: 5px; margin-bottom: 12px; }
+.error { color: #901c2e; background: #fff0f2; }
+.message { color: #6b1d3e; background: var(--soft); }
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 12px; }
+.totals div { display: grid; gap: 2px; }
+.totals span { color: var(--muted); font-size: 13px; }
+.totals strong, .result-summary strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.result-summary { margin-top: 12px; }
+.result-summary strong + strong { margin-left: 8px; }
+label, fieldset { display: grid; gap: 6px; margin: 10px 0; }
+fieldset { margin-inline: 0; padding: 10px; border: 1px solid var(--line); }
+label span { color: var(--muted); font-size: 13px; }
+input, select, textarea { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink); padding: 6px 8px; }
+input[type=checkbox], .pane-head select { width: auto; }
+.checkbox, .option-field { display: flex; gap: 8px; align-items: center; }
+.actions { margin-top: 14px; flex-wrap: wrap; }
+@media (max-width: 660px) {
+  .workspace { padding: 14px; }
+  .columns { grid-template-columns: 1fr; }
+  .page-header { align-items: start; }
+  .totals { gap: 8px; }
+  button, .button { min-height: 44px; }
+}
+.login-workspace { max-width: 430px; margin: min(12vh, 105px) auto 0; }
+.login-workspace .pane { padding: 18px; }
+.login-workspace input, .login-workspace button { min-height: 44px; }
+.login-workspace button { width: 100%; }

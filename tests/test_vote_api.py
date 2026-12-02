@@ -187,6 +187,8 @@ class VoteApi(unittest.TestCase):
     def test_admin_poll_and_notice_management(self):
         request("/api/votes?scope=admin", token=self.owner, expected="FORBIDDEN")
         request("/echarts/getTotal", expected="FORBIDDEN")
+        totals = request("/echarts/getTotal", opener=self.admin)
+        self.assertEqual(totals["touInfo"], totals["verifiedBallots"] + totals["archivedRecords"])
         request("/toupiaobiaotiInfo/front", expected="FORBIDDEN")
         request("/xinwentongzhiInfo", "POST", {"biaoti": "未授权"}, self.owner, "FORBIDDEN")
         draft = request("/api/votes", "POST", self.draft(), opener=self.admin)
@@ -199,10 +201,14 @@ class VoteApi(unittest.TestCase):
         created = request(notices, "POST", dict(biaoti=self.prefix, leibie="验收", neirong="<p>测试公告</p>",
                                                   zhaiyao="公告摘要", status="否"), opener=self.admin)
         self.assertNotIn(self.prefix, [n["title"] for n in request("/api/notices")])
+        request("/api/notices/" + str(created["id"]), expected="NOTICE_NOT_FOUND")
         request(notices + "/changeStatus/" + str(created["id"]), opener=self.admin)
         self.assertIn(self.prefix, [n["title"] for n in request("/api/notices")])
+        notice = request("/api/notices/" + str(created["id"]))
+        self.assertEqual(notice["content"], "<p>测试公告</p>")
         request(notices + "/" + str(created["id"]), "DELETE", opener=self.admin)
         self.assertNotIn(self.prefix, [n["title"] for n in request("/api/notices")])
+        request("/api/notices/" + str(created["id"]), expected="NOTICE_NOT_FOUND")
 
     def test_empty_personal_scope_and_archives(self):
         new_token = member(self.prefix + "-empty")

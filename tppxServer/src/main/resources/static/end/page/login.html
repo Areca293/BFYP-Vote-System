@@ -1,125 +1,24 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta name="renderer" content="webkit">
-<meta name="force-rendering" content="webkit">
-<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-<link rel="stylesheet" href="../images/login.css">
-<title>投票评选系统</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BFYP 管理后台登录</title>
+  <link rel="stylesheet" href="../css/votes.css">
+  <script defer src="../js/admin-login.js"></script>
 </head>
-
 <body>
-<div  id="app">
-<div id="container" style="height: 928px;">
-  <div id="bd" style="padding-top: 88.5px;">
-   <table width="100%" height="77" border="0" align="center">
-        <tr>
-          <td align="center"><div style="font-family:宋体; color:#ffffff;  width: 100%; font-weight: bold; font-size: 28px; margin-top:5pt"> 投票评选系统 </div></td>
-        </tr>
-      </table>
-    <div class="login1">
-      <form name="form1" method="post" @submit.prevent="login">
-        <div class="login-top">
-          <h1 class="logo"></h1>
-        </div>
-        <div class="login-input">
-          <p class="user ue-clear">
-            <label>用户名</label>
-            <input type="text" name="username" id="username" autocomplete="username" v-model.trim="user.username">
-          </p>
-          <p class="password ue-clear">
-            <label>密&nbsp;&nbsp;&nbsp;码</label>
-            <input type="password" name="pwd" id="pwd" autocomplete="current-password" v-model="user.mima">
-          </p>
-		  <p class="password ue-clear">
-            <label>角色</label>
-           <select name="cx" id="cx" v-model="user.level" style="padding: 0 0 0 49px;
-    margin-left: 16px;
-    width: 244px;
-    height: 39px;
-    line-height: 39px\0;
-    *line-height: 39px;
-    border: none;
-background: url(../images/login_cx.jpg);
-    outline: none;">
-                            <option value="管理员" name="level">管理员</option>
-
-                            </select>
-          </p>
-                    <p class="yzm ue-clear">
-            <label>验证码</label>
-            <input id="yzm" type="text" ref="captchaInput" autocomplete="off">
-             <cite><input type = "text" style="width: 60px; height: 32px; cursor: pointer;color: #0C0C0C; background-image: none" id="code" ref="captchaDisplay" readonly /></cite> </p>
-                  </div>
-        <div class="login-btn ue-clear">
-          <button type="submit" name="sm1" class="btn" :disabled="submitting" style="border:none">登录</button>
-          <div class="remember ue-clear"> </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-</div>
-<script src="../js/vue2.6.11/vue.min.js"></script>
-<script src="../js/vue2.6.11/axios.js"></script>
-<script>
-    new Vue({
-        el: "#app",
-        data: {
-            user: {
-                username: "",
-                mima: "",
-                level: "管理员"
-            },
-            submitting: false
-        },
-        methods: {
-            async login() {
-                if (this.submitting) {
-                    return;
-                }
-                if (!this.user.username) {
-                    alert("请输入用户名");
-                    return;
-                }
-                if (!this.user.mima) {
-                    alert("请输入密码");
-                    return;
-                }
-
-                const captchaInput = this.$refs.captchaInput;
-                const captchaDisplay = this.$refs.captchaDisplay;
-                const inputCode = captchaInput.value.trim();
-                if (!inputCode) {
-                    alert("请输入验证码");
-                    return;
-                }
-                if (inputCode.toUpperCase() !== captchaDisplay.value.toUpperCase()) {
-                    alert("验证码输入错误，请重新输入");
-                    captchaDisplay.click();
-                    captchaInput.value = "";
-                    captchaInput.focus();
-                    return;
-                }
-
-                this.submitting = true;
-                try {
-                    const { data: result } = await axios.post("/login", this.user);
-                    if (result.code !== "0") {
-                        alert(result.msg);
-                        return;
-                    }
-                    localStorage.setItem("user", JSON.stringify(result.data));
-                    window.location.assign("/end/page/main_guanliyuan.html");
-                } catch (error) {
-                    alert("登录请求失败，请确认后端服务正在运行后重试");
-                } finally {
-                    this.submitting = false;
-                }
-            }
-        }
-    });
-</script>
-<script src="../js/hsgyanzhengma.js"></script>
-
+<main class="workspace login-workspace">
+  <header class="page-header">
+    <div><h1>BFYP 投票后台</h1><p>登录后管理投票、公告和统计。</p></div>
+  </header>
+  <form class="pane" id="admin-login">
+    <h2>管理员登录</h2>
+    <label>用户名<input id="username" name="username" autocomplete="username" required maxlength="175"></label>
+    <label>密码<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="255"></label>
+    <p id="login-error" class="error" role="alert" hidden></p>
+    <button class="primary" type="submit">登录</button>
+  </form>
+</main>
 </body>
 </html>

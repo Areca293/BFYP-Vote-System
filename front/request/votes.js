@@ -15,7 +15,8 @@ function forgetSession() {
 
 function request(path, method = 'GET', data) {
   const account = session()
-  const simulated = wx.getSystemInfoSync().platform === 'devtools'
+  const device = typeof wx.getDeviceInfo === 'function' ? wx.getDeviceInfo() : wx.getSystemInfoSync()
+  const simulated = device.platform === 'devtools'
   const base = simulated ? config.developmentUrl : config.httpsUrl
   return new Promise((resolve, reject) => {
     if (!base) {

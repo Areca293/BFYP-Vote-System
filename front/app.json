@@ -21,8 +21,8 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      {"pagePath": "pages/paperPage/index", "text": "投票"},
-      {"pagePath": "pages/user/index", "text": "我的"}
+      {"pagePath": "pages/paperPage/index", "text": "投票", "iconPath": "icons/bfyp-ballot.png", "selectedIconPath": "icons/bfyp-ballot-selected.png"},
+      {"pagePath": "pages/user/index", "text": "我的", "iconPath": "icons/bfyp-account.png", "selectedIconPath": "icons/bfyp-account-selected.png"}
     ]
   },
   "style": "v2",

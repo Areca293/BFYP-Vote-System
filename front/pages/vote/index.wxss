@@ -8,9 +8,9 @@
 .rule-pill { gap: 6px 12px; }
 .rule-pill text { color: #6b1d3e; background: #faeaf0; padding: 4px 8px; border-radius: 5px; }
 .option-list { display: flex; flex-direction: column; gap: 8px; }
-.option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; width: 100%; margin: 0; text-align: left; color: #251e29; background: #f9f7f8; border: 1px solid #eadfe4; border-radius: 8px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
-.option[disabled] { opacity: 1; background: #f9f7f8; color: #251e29; }
-.option.chosen { background: #faeaf0; color: #6b1d3e; border-color: #b8336a; }
+.option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; width: 100% !important; margin: 0; text-align: left; color: #251e29; background: #f9f7f8; border: 1px solid #eadfe4; border-radius: 8px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.option[disabled] { opacity: 1 !important; background: #f9f7f8; color: #251e29 !important; }
+.option.chosen { background: #faeaf0; color: #6b1d3e !important; border-color: #b8336a; }
 .option-check { display: flex; align-items: center; justify-content: center; flex: 0 0 20px; height: 20px; border: 1px solid #ad8f9e; border-radius: 5px; font-size: 13px; }
 .radio .option-check { border-radius: 100%; }
 .chosen .option-check { background: #94234f; border-color: #94234f; color: white; }

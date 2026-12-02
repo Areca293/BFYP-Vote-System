@@ -11,7 +11,7 @@
     <button class="btn primary board-action" bindtap="createPoll">发起投票 <text aria-hidden="true">＋</text></button>
   </view>
 
-  <navigator wx:if="{{notices.length}}" class="notice-strip row between" url="/pages/notices/index">
+  <navigator wx:if="{{notices.length}}" class="notice-strip row between" url="/pages/notices/index?id={{notices[0].id}}">
     <text class="notice-title">{{notices[0].title}}</text><text class="accent small shrink">公告 ›</text>
   </navigator>
 
