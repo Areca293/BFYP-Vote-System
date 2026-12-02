@@ -1,2 +1,4 @@
 .login-panel { padding: 16px; }
 .login-action { margin-top: 10px; }
+.wechat-panel .small { margin-top: 5px; }
+.text-button { color: #94234f; background: transparent; }

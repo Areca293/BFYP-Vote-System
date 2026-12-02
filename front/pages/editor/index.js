@@ -3,9 +3,9 @@ const { visibility, dateParts, timestamp, draftErrors, uuid, detailPath } = requ
 
 Page({
   data: {
-    title: '', description: '', options: [], maximum: 1, multi: false, limits: [], anonymous: false,
+    title: '', description: '', media: [], options: [], maximum: 1, multi: false, limits: [], anonymous: false,
     visibility, visibilityIndex: 0, scheduled: false, starts: {}, ends: {}, today: '',
-    loading: false, busy: false, ready: true, error: '', loadError: ''
+    loading: false, busy: false, ready: true, error: '', loadError: '', uploading: false, uploadProgress: 0
   },
 
   onLoad(query) {
@@ -23,9 +23,9 @@ Page({
     if (this.id) this.loadDraft()
   },
 
-  option(text) {
+  option(text, media = null) {
     this.optionCounter = (this.optionCounter || 0) + 1
-    return { key: this.optionCounter, text }
+    return { key: this.optionCounter, text, media }
   },
 
   async loadDraft() {
@@ -36,10 +36,11 @@ Page({
         this.setData({ loadError: '只有管理者可以编辑未发布的草稿' })
         return
       }
-      const options = current.options.map(item => this.option(item.text))
+      const options = current.options.map(item => this.option(item.text, item.media))
       this.setData({
         title: current.poll.title,
         description: current.description || '',
+        media: current.media || [],
         options,
         limits: options.slice(1).map((_, index) => index + 2),
         multi: current.poll.maxChoices > 1,
@@ -107,14 +108,62 @@ Page({
     this.setData({ [event.currentTarget.dataset.field]: event.detail.value, error: '' })
   },
 
+  async chooseMedia(event) {
+    if (this.data.uploading || this.data.busy) return
+    const optionKey = Number(event.currentTarget.dataset.key) || 0
+    if (!optionKey && this.data.media.length >= 4) return
+    if (!api.session()) {
+      api.signIn()
+      return
+    }
+    this.setData({ uploading: true, uploadProgress: 0, error: '' })
+    try {
+      const file = await new Promise((resolve, reject) => wx.chooseMedia({
+        count: 1,
+        mediaType: ['image', 'video'],
+        sourceType: ['album', 'camera'],
+        maxDuration: 60,
+        success: ({ tempFiles }) => resolve(tempFiles[0]),
+        fail: error => reject(error)
+      }))
+      if (!file) return
+      const asset = await api.uploadMedia(file.tempFilePath, progress => this.setData({ uploadProgress: progress }))
+      const attached = Object.assign({}, asset, { localSrc: file.tempFilePath })
+      if (optionKey) {
+        const index = this.data.options.findIndex(item => item.key === optionKey)
+        if (index >= 0) this.setData({ [`options[${index}].media`]: attached })
+      } else {
+        this.setData({ media: this.data.media.concat(attached) })
+      }
+    } catch (error) {
+      if (!(error.errMsg || '').includes('cancel')) {
+        const message = error.message || '无法选择文件，请重试'
+        this.setData({ error: message })
+        wx.showToast({ title: message, icon: 'none' })
+        if (error.code === 'SIGN_IN') api.signIn()
+      }
+    } finally {
+      this.setData({ uploading: false, uploadProgress: 0 })
+    }
+  },
+
+  removeMedia(event) {
+    if (this.data.uploading || this.data.busy) return
+    const { optionIndex, mediaIndex } = event.currentTarget.dataset
+    if (optionIndex !== undefined) this.setData({ [`options[${optionIndex}].media`]: null })
+    else this.setData({ media: this.data.media.filter((_, index) => index !== Number(mediaIndex)) })
+  },
+
   async save() {
-    if (this.data.busy || !this.data.ready) return
-    const { title, description, options, anonymous, maximum, visibilityIndex, scheduled, starts, ends } = this.data
+    if (this.data.busy || this.data.uploading || !this.data.ready) return
+    const { title, description, media, options, anonymous, maximum, visibilityIndex, scheduled, starts, ends } = this.data
     const body = {
       draftKey: this.draftKey,
       title,
       description,
       options: options.map(item => item.text),
+      mediaIds: media.map(item => item.id),
+      optionMediaIds: options.map(item => item.media ? item.media.id : null),
       maxChoices: maximum,
       anonymous,
       visibility: visibility[visibilityIndex].id,

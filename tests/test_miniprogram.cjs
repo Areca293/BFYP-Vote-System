@@ -48,6 +48,19 @@ global.wx = {
   }
 }
 
+const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', 'base64')
+
+wx.chooseMedia = ({ success }) => success({ tempFiles: [{ tempFilePath: 'wx-tmp/test.png' }] })
+wx.uploadFile = ({ url, name, filePath, header, success, fail }) => {
+  assert.equal(filePath, 'wx-tmp/test.png')
+  const route = new URL(url)
+  const form = new FormData()
+  form.append(name, new Blob([tinyPng], { type: 'image/png' }), 'test.png')
+  fetch(base + route.pathname, { method: 'POST', headers: header, body: form })
+    .then(async response => success({ statusCode: response.status, data: await response.text() })).catch(fail)
+  return { onProgressUpdate: progress => progress({ progress: 50 }) }
+}
+
 function page(name) {
   let definition
   global.Page = config => { definition = config }
@@ -187,4 +200,51 @@ test('expired or absent accounts and empty personal lists render actionable feed
   assert.equal(archive.data.detail.poll.legacy, true)
   assert.equal(archive.data.signedIn, false)
   assert.equal(api.session(), null)
+})
+
+test('WeChat login handles backend configuration errors and opens a BFYP session on success', async () => {
+  const api = require('../front/request/votes')
+  api.forgetSession()
+  wx.login = ({ success }) => success({ code: 'local-wechat-code' })
+  const login = page('login')
+  await login.wechatLogin()
+  assert.match(login.data.error, /尚未配置微信登录/)
+  assert.equal(api.session(), null)
+  const original = wx.request
+  try {
+    wx.request = ({ url, data, success }) => {
+      assert.match(url, /\/api\/members\/wechat$/)
+      assert.deepEqual(data, { code: 'local-wechat-code' })
+      success({ statusCode: 200, data: { code: '0', data: { member: { id: 51, name: '微信用户' }, token: 'test-token' } } })
+    }
+    await login.wechatLogin()
+    assert.equal(api.session().member.id, 51)
+    assert.equal(toast, '微信登录成功')
+  } finally {
+    wx.request = original
+    api.forgetSession()
+  }
+})
+
+test('native editor uploads a photo, attaches it to an option and renders the published media', async () => {
+  await register('media')
+  const editor = page('editor')
+  editor.onLoad({})
+  editor.textInput(event({ field: 'title' }, '图片投票联调'))
+  editor.editOption(event({ index: 0 }, '图文方案'))
+  editor.editOption(event({ index: 1 }, '文字方案'))
+  await editor.chooseMedia(event({ key: editor.data.options[0].key }))
+  const asset = editor.data.options[0].media
+  assert.equal(asset.kind, 'image')
+  assert.equal(asset.localSrc, 'wx-tmp/test.png')
+  await editor.save()
+  const id = navigation.split('id=')[1]
+  const detail = page('vote')
+  detail.onLoad({ id })
+  await detail.load()
+  assert.equal(detail.data.options[0].media.id, asset.id)
+  await detail.publish()
+  const photo = await fetch(base + '/api/vote-media/' + asset.id)
+  assert.equal(photo.headers.get('content-type'), 'image/png')
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()), tinyPng)
 })

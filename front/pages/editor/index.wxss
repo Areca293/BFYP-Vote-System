@@ -11,3 +11,6 @@
 .setting-row switch { flex-shrink: 0; margin-right: 0; }
 .date-fields { margin-top: 6px; }
 .date-fields .pick { display: flex; align-items: center; }
+.option-entry + .option-entry { margin-top: 12px; }
+.option-media-actions { margin-top: 6px; gap: 8px; }
+.attached-media .remove { margin-top: 6px; }

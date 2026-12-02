@@ -1,0 +1,5 @@
+.media { width: 100%; margin-top: 8px; border-radius: 7px; overflow: hidden; background: #f8f6f7; }
+.photo, .video { display: block; width: 100%; height: 190px; }
+.feedback { min-height: 48px; display: flex; padding: 8px 10px; align-items: center; gap: 8px; color: #625666; font-size: 13px; }
+.retry { color: #94234f; background: transparent; font-size: 14px; min-height: 40px; }
+.retry::after { border: 0; }

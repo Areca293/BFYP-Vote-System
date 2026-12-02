@@ -1,1 +1,6 @@
-{"navigationBarTitleText":"发起投票"}
+{
+  "navigationBarTitleText": "发起投票",
+  "usingComponents": {
+    "vote-media": "/components/vote-media/index"
+  }
+}

@@ -22,6 +22,11 @@
       </view>
     </view>
 
+    <view wx:if="{{detail.media.length}}" class="panel ballot">
+      <view class="section-head"><view class="section-title">投票附件</view></view>
+      <vote-media wx:for="{{detail.media}}" wx:key="id" asset="{{item}}" private-media="{{detail.poll.state === 'DRAFT'}}" />
+    </view>
+
     <view wx:if="{{!detail.poll.legacy}}" class="panel ballot">
       <view class="row between section-head">
         <view class="section-title">{{detail.poll.state === 'DRAFT' ? '选项预览' : '投票选项'}}</view>
@@ -29,11 +34,14 @@
       </view>
       <view wx:if="{{detail.selected.length}}" class="selection-confirm small" aria-live="polite">已提交 · 下方标出了你的选择</view>
       <view class="option-list">
-        <button wx:for="{{options}}" wx:key="id" class="option {{item.chosen ? 'chosen' : ''}} {{detail.poll.maxChoices === 1 ? 'radio' : ''}}"
-          disabled="{{!detail.canVote || busy}}" aria-pressed="{{item.chosen}}" data-id="{{item.id}}" bindtap="choose">
-          <view class="option-check" aria-hidden="true">{{item.chosen ? '✓' : ''}}</view>
-          <text>{{item.text}}</text>
-        </button>
+        <view wx:for="{{options}}" wx:key="id" class="option-entry">
+          <button class="option {{item.chosen ? 'chosen' : ''}} {{detail.poll.maxChoices === 1 ? 'radio' : ''}}"
+            disabled="{{!detail.canVote || busy}}" aria-pressed="{{item.chosen}}" data-id="{{item.id}}" bindtap="choose">
+            <view class="option-check" aria-hidden="true">{{item.chosen ? '✓' : ''}}</view>
+            <text>{{item.text}}</text>
+          </button>
+          <vote-media wx:if="{{item.media}}" asset="{{item.media}}" private-media="{{detail.poll.state === 'DRAFT'}}" />
+        </view>
       </view>
       <view wx:if="{{actionError}}" class="inline-error" aria-live="polite">{{actionError}}</view>
       <view wx:if="{{detail.canVote}}" class="ballot-action">

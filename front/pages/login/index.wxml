@@ -1,15 +1,21 @@
 <view class="shell">
-  <view class="screen-title top-title">{{register ? '创建投票账号' : '登录 BFYP'}}</view>
+  <view class="screen-title top-title">登录 BFYP</view>
+  <view class="panel login-panel wechat-panel">
+    <view class="section-title">微信账号</view>
+    <view class="muted small">使用当前微信账号参与投票。</view>
+    <button class="btn primary full login-action" loading="{{working === 'wechat'}}" disabled="{{busy}}" bindtap="wechatLogin">微信登录</button>
+    <view wx:if="{{error && working !== 'local' && !localError}}" class="inline-error" aria-live="polite">{{error}}</view>
+  </view>
   <view class="panel login-panel">
-    <view class="muted small">{{register ? '使用用户名和密码建立一个投票账号。' : '登录后可发起投票、提交选择并查看个人记录。'}}</view>
+    <view class="section-title">{{register ? '创建本地账号' : '本地账号'}}</view>
     <label class="field"><text>用户名</text>
       <input class="input" placeholder="输入用户名" maxlength="255" value="{{name}}" data-field="name" disabled="{{busy}}" bindinput="input" />
     </label>
     <label class="field"><text>密码</text>
       <input class="input" password placeholder="{{register ? '至少 8 字符' : '输入密码'}}" maxlength="255" value="{{password}}" data-field="password" disabled="{{busy}}" bindinput="input" bindconfirm="submit" confirm-type="done" />
     </label>
-    <view wx:if="{{error}}" class="inline-error" aria-live="polite">{{error}}</view>
-    <button class="btn primary full login-action" loading="{{busy}}" disabled="{{busy}}" bindtap="submit">{{register ? '创建账号' : '登录'}}</button>
-    <button class="btn secondary full login-action" disabled="{{busy}}" bindtap="changeMode">{{register ? '返回登录' : '注册账号'}}</button>
+    <view wx:if="{{error && localError}}" class="inline-error" aria-live="polite">{{error}}</view>
+    <button class="btn secondary full login-action" loading="{{working === 'local'}}" disabled="{{busy}}" bindtap="submit">{{register ? '创建账号' : '登录本地账号'}}</button>
+    <button class="btn text-button full login-action" disabled="{{busy}}" bindtap="changeMode">{{register ? '返回登录' : '注册本地账号'}}</button>
   </view>
 </view>

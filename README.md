@@ -21,6 +21,36 @@ docker compose up --build --wait
 - 需要更换宿主端口时可设置 `BFYP_HTTP_PORT`，并同步修改 `front/request/vote-config.js` 的 `developmentUrl`。真机版还需填写 `httpsUrl`，并在微信后台登记请求域名。
 - 演示数据包含已归档的样例投票。通过「发起投票」创建草稿，保存并预览，再发布一项可参与的投票。
 
+## 微信登录
+
+原生登录页提供「微信登录」。服务端用小程序登录凭证换取对应 AppID 的 OpenID，然后签发 BFYP 会话。同一个 AppID 下的同一个微信账号会使用同一个 BFYP 身份。本地账号仍可独立登录。
+
+在项目根目录创建本地 `.env`，填写微信公众平台中该小程序的配置，再重建后端。
+
+```dotenv
+BFYP_WECHAT_APP_ID=填入小程序的AppID
+BFYP_WECHAT_APP_SECRET=填入同一个小程序的AppSecret
+```
+
+```sh
+docker compose up --build --wait backend
+```
+
+AppSecret 只保存在服务端环境。本地开发者工具可使用回环地址。真机请在 `front/request/vote-config.js` 配置 HTTPS 服务，并在微信后台登记请求、上传和下载域名。真机使用相册和相机前，请在小程序后台完成相应的隐私声明。
+
+参考[微信小程序官方 API 定义](https://github.com/wechat-miniprogram/api-typings)和[腾讯云关于凭证交换的说明](https://staticintl.cloudcachetci.com/doc/pdf/product/pdf/1219_68262_en.pdf#page=4)。
+
+## 投票媒体和内容管理
+
+- 小程序和网页后台都可以上传附件。投票正文最多 4 个附件，每个选项可添加 1 个附件。
+- 支持 JPEG、PNG、WebP 图片（10 MB 以内）和 MP4 视频（40 MB 以内）。草稿媒体仅供有权查看的账号预览，发布后的媒体随投票公开，视频支持分段读取。
+- 管理员可以将投票和公告移至回收站，也可以恢复。移除的投票会从正常列表隐藏，旧分享链接无法打开，已提交的选票随投票保留。
+- 小程序的投票和公告从同一个本地服务读取。演示内容脚本需要 V2，首次执行会将早期条目移至回收站，并发布 3 项投票和 3 条公告。再次执行不会重复添加。
+
+```sh
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' < db/install-showcase.sql
+```
+
 ## 创建首位管理员
 
 已有管理员可直接用原账号和密码登录。首次启动的数据库没有管理员时，在终端生成一次设置令牌并传入服务。将下面的 `local-admin` 改为你选定的管理员用户名。
@@ -67,7 +97,7 @@ docker compose up --wait backend
 - 支持公开、提交后、结束后和仅管理者四种结果可见性。发起人和管理员可查看已发布投票的汇总。匿名结果隐藏参与者姓名。
 - 每个选项的占比为该选项票数除以总选择数。多选时参与人数与选择数分别统计，相同最高票会显示并列。
 - 保留现有同名 Compose 项目和数据卷，直接执行 `docker compose up --build --wait` 即可升级。Flyway 自动记录迁移版本。已有库的历史票据缺少账号关联，升级后以只读归档展示可核对的历史结果，原始记录保留。
-- 可运行下列命令检查迁移。正常情况下版本 `0`（基线）和 `1`（投票数据结构）的 `success` 均为 `1`。
+- 可运行下列命令检查迁移。正常情况下版本 `0`、`1`、`2` 的 `success` 均为 `1`。
 
 ```sh
 docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT version,success FROM flyway_schema_history ORDER BY installed_rank;"'

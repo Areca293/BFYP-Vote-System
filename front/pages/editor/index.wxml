@@ -16,10 +16,27 @@
     </view>
 
     <view class="panel form-panel">
+      <view class="section-head row between"><view class="section-title">图片与视频</view><text class="small muted">{{media.length}} / 4</text></view>
+      <view class="small muted">图片 10 MB 以内，MP4 视频 40 MB 以内。</view>
+      <view wx:for="{{media}}" wx:key="id" class="attached-media">
+        <vote-media asset="{{item}}" private-media="{{true}}" />
+        <button class="btn secondary remove" data-media-index="{{index}}" bindtap="removeMedia">移除附件</button>
+      </view>
+      <button wx:if="{{media.length < 4}}" class="btn secondary full add-option" disabled="{{uploading || busy}}" bindtap="chooseMedia">{{uploading ? '正在上传 ' + uploadProgress + '%' : '＋ 添加图片或视频'}}</button>
+    </view>
+
+    <view class="panel form-panel">
       <view class="section-head row between"><view class="section-title">选项</view><text class="small muted">{{options.length}} / 20</text></view>
-      <view wx:for="{{options}}" wx:key="key" class="row option-field">
-        <input class="input" aria-label="选项 {{index + 1}}" placeholder="选项 {{index + 1}}" value="{{item.text}}" data-index="{{index}}" maxlength="50" bindinput="editOption" />
-        <button wx:if="{{options.length > 2}}" class="btn secondary remove" aria-label="删除选项 {{index + 1}}" data-index="{{index}}" bindtap="removeOption">删除</button>
+      <view wx:for="{{options}}" wx:key="key" class="option-entry">
+        <view class="row option-field">
+          <input class="input" aria-label="选项 {{index + 1}}" placeholder="选项 {{index + 1}}" value="{{item.text}}" data-index="{{index}}" maxlength="50" bindinput="editOption" />
+          <button wx:if="{{options.length > 2}}" class="btn secondary remove" aria-label="删除选项 {{index + 1}}" data-index="{{index}}" bindtap="removeOption">删除</button>
+        </view>
+        <vote-media wx:if="{{item.media}}" asset="{{item.media}}" private-media="{{true}}" />
+        <view class="row option-media-actions">
+          <button class="btn secondary remove" data-key="{{item.key}}" disabled="{{uploading || busy}}" bindtap="chooseMedia">{{item.media ? '更换附件' : '添加选项附件'}}</button>
+          <button wx:if="{{item.media}}" class="btn secondary remove" data-option-index="{{index}}" bindtap="removeMedia">移除附件</button>
+        </view>
       </view>
       <button wx:if="{{options.length < 20}}" class="btn secondary full add-option" bindtap="addOption">＋ 添加选项</button>
     </view>
@@ -66,6 +83,6 @@
     </view>
 
     <view wx:if="{{error}}" class="inline-error" aria-live="polite">{{error}}</view>
-    <button class="btn primary full save-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="save">保存并预览</button>
+    <button class="btn primary full save-btn" loading="{{busy}}" disabled="{{busy || uploading}}" bindtap="save">保存并预览</button>
   </block>
 </view>

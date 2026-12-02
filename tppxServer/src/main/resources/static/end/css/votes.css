@@ -65,3 +65,8 @@ input[type=checkbox], .pane-head select { width: auto; }
 .login-workspace .pane { padding: 18px; }
 .login-workspace input, .login-workspace button { min-height: 44px; }
 .login-workspace button { width: 100%; }
+.danger-button { background: #fff0f2; color: #901c2e; border-color: #efcdd5; }
+.vote-attachment { display: block; min-width: 0; width: min(100%, 520px); max-height: 340px; margin: 8px 0; border-radius: 6px; background: var(--ground); object-fit: contain; }
+.media-editor { margin-block: 10px; }
+.option-entry + .option-entry { margin-top: 12px; }
+.notice-content { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
