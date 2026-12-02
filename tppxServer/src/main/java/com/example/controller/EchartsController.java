@@ -22,7 +22,7 @@ public class EchartsController {
         return Result.success(db.queryForMap("SELECT "
                 + "(SELECT COUNT(*) FROM yonghu) AS userInfo,"
                 + "(SELECT COUNT(*) FROM admin_info) AS adminInfo,"
-                + "(SELECT COUNT(*) FROM toupiaobiaoti_info) AS toupiaoInfo,"
+                + "(SELECT COUNT(*) FROM toupiaobiaoti_info t WHERE NOT EXISTS (SELECT 1 FROM bfyp_removed_poll r WHERE r.poll_id=t.id)) AS toupiaoInfo,"
                 + "(SELECT COUNT(*) FROM bfyp_ballot) AS verifiedBallots,"
                 + "(SELECT COUNT(*) FROM user_answer_info) AS archivedRecords,"
                 + "(SELECT COUNT(*) FROM bfyp_ballot) + (SELECT COUNT(*) FROM user_answer_info) AS touInfo"));

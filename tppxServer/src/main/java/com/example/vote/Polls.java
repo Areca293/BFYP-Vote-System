@@ -28,15 +28,18 @@ import static com.example.vote.VoteRules.*;
 
 @Service
 public class Polls {
-    private static final String POLLS = "SELECT t.id,t.biaoti,t.status,UNIX_TIMESTAMP(t.addtime)*1000 AS created_at,p.* "
-            + "FROM toupiaobiaoti_info t LEFT JOIN bfyp_poll p ON p.poll_id=t.id ";
+    private static final String POLLS = "SELECT t.id,t.biaoti,t.status,UNIX_TIMESTAMP(t.addtime)*1000 AS created_at,p.*,r.removed_at "
+            + "FROM toupiaobiaoti_info t LEFT JOIN bfyp_poll p ON p.poll_id=t.id "
+            + "LEFT JOIN bfyp_removed_poll r ON r.poll_id=t.id ";
     private static final TypeReference<List<Integer>> LEGACY_IDS = new TypeReference<List<Integer>>() {};
     private final JdbcTemplate db;
     private final ObjectMapper json;
+    private final VoteMedia media;
 
-    public Polls(JdbcTemplate db, ObjectMapper json) {
+    public Polls(JdbcTemplate db, ObjectMapper json, VoteMedia media) {
         this.db = db;
         this.json = json;
+        this.media = media;
     }
 
     private static final class Poll {
@@ -45,6 +48,7 @@ public class Polls {
         String description;
         String legacyStatus;
         long createdAt;
+        boolean removed;
         Long owner;
         Long startsAt;
         Long endsAt;
@@ -73,6 +77,7 @@ public class Polls {
         poll.title = rs.getString("biaoti");
         poll.legacyStatus = rs.getString("status");
         poll.createdAt = rs.getLong("created_at");
+        poll.removed = nullableLong(rs, "removed_at") != null;
         poll.description = rs.getString("description");
         poll.owner = nullableLong(rs, "owner_id");
         poll.startsAt = nullableLong(rs, "starts_at");
@@ -99,6 +104,7 @@ public class Polls {
         public final Long endsAt;
         public final int maxChoices;
         public final boolean legacy;
+        public final boolean removed;
         public final boolean anonymous;
 
         Summary(Poll poll, long now) {
@@ -110,6 +116,7 @@ public class Polls {
             endsAt = poll.endsAt;
             maxChoices = poll.maximum;
             legacy = poll.legacy();
+            removed = poll.removed;
             anonymous = poll.anonymous;
         }
     }
@@ -127,6 +134,7 @@ public class Polls {
     public static final class Option {
         public final int id;
         public final String text;
+        public VoteMedia.Asset media;
         public Long votes;
         public BigDecimal percentage;
         public boolean leading;
@@ -142,6 +150,7 @@ public class Polls {
         public final String description;
         public final Visibility visibility;
         public final List<Option> options;
+        public final List<VoteMedia.Asset> media;
         public final Set<Integer> selected;
         public final boolean manage;
         public final boolean memberAuthenticated;
@@ -151,15 +160,17 @@ public class Polls {
         public Long selections;
         public List<String> voters;
 
-        Detail(Poll poll, long now, List<Option> options, Set<Integer> selected, boolean manage, Long member) {
+        Detail(Poll poll, long now, List<Option> options, List<VoteMedia.Asset> media,
+               Set<Integer> selected, boolean manage, Long member) {
             this.poll = new Summary(poll, now);
             description = poll.description;
             visibility = poll.visibility;
             this.options = options;
+            this.media = media;
             this.selected = selected;
             this.manage = manage;
             memberAuthenticated = member != null;
-            canVote = memberAuthenticated && this.poll.state == State.OPEN && selected.isEmpty();
+            canVote = memberAuthenticated && !poll.removed && this.poll.state == State.OPEN && selected.isEmpty();
             resultsVisible = visible(visibility, this.poll.state, manage, !selected.isEmpty());
         }
     }
@@ -187,6 +198,9 @@ public class Polls {
             default:
                 throw error("INVALID_SCOPE", "投票列表类型无效");
         }
+        boolean removed = "removed".equals(filter);
+        if (removed && !"admin".equals(scope)) throw error("INVALID_FILTER", "投票筛选条件无效");
+        where.append(removed ? "AND r.poll_id IS NOT NULL " : "AND r.poll_id IS NULL ");
         switch (filter) {
             case "open":
                 where.append("AND p.published_at IS NOT NULL AND p.closed_at IS NULL AND p.ends_at>? "
@@ -200,6 +214,7 @@ public class Polls {
                 args.add(now);
                 break;
             case "all":
+            case "removed":
                 break;
             default:
                 throw error("INVALID_FILTER", "投票筛选条件无效");
@@ -239,6 +254,7 @@ public class Polls {
                 id, member, draft.draftKey, draft.description, draft.maxChoices, draft.anonymous,
                 draft.visibility.name(), draft.startsAt, draft.endsAt);
         replaceOptions(id, draft.options);
+        media.replace(id, draft, member, admin);
         return view(find(id, false), member, admin, now);
     }
 
@@ -253,6 +269,7 @@ public class Polls {
                 + "WHERE poll_id=?", draft.description, draft.maxChoices, draft.anonymous,
                 draft.visibility.name(), draft.startsAt, draft.endsAt, id);
         replaceOptions(id, draft.options);
+        media.replace(id, draft, member, admin);
         return view(find(id, false), member, admin, now);
     }
 
@@ -286,7 +303,7 @@ public class Polls {
     public Detail vote(int id, List<Integer> submitted, long member) {
         Poll poll = find(id, true);
         long now = System.currentTimeMillis();
-        if (poll.state(now) == State.DRAFT) throw missing();
+        if (poll.removed || poll.state(now) == State.DRAFT) throw missing();
         Set<Integer> previous = selected(id, member);
         if (!previous.isEmpty()) {
             if (submitted != null && submitted.size() == previous.size()
@@ -305,6 +322,17 @@ public class Polls {
         return view(poll, member, false, now);
     }
 
+    @Transactional
+    public void setRemoved(int id, boolean removed) {
+        find(id, true);
+        if (removed) {
+            db.update("INSERT IGNORE INTO bfyp_removed_poll (poll_id,removed_at) VALUES (?,?)",
+                    id, System.currentTimeMillis());
+        } else {
+            db.update("DELETE FROM bfyp_removed_poll WHERE poll_id=?", id);
+        }
+    }
+
     private Poll find(int id, boolean lock) {
         // Every mutation obtains the same parent row lock before reading any ballot or option.
         if (lock && db.query("SELECT id FROM toupiaobiaoti_info WHERE id=? FOR UPDATE",
@@ -314,6 +342,10 @@ public class Polls {
 
     private Poll lockManaged(int id, Long member, boolean admin) {
         Poll poll = find(id, true);
+        if (poll.removed) {
+            if (!admin) throw missing();
+            throw error("POLL_REMOVED", "请先恢复已移除的投票");
+        }
         if (!poll.manager(member, admin)) {
             if (poll.publishedAt == null && !poll.legacy()) throw missing();
             throw error("FORBIDDEN", "无权修改此投票");
@@ -346,12 +378,22 @@ public class Polls {
 
     private Detail view(Poll poll, Long member, boolean admin, long now) {
         boolean manage = poll.manager(member, admin);
-        if (!manage && (poll.state(now) == State.DRAFT || (poll.legacy() && !"是".equals(poll.legacyStatus)))) {
+        if ((poll.removed && !admin)
+                || (!manage && (poll.state(now) == State.DRAFT || (poll.legacy() && !"是".equals(poll.legacyStatus))))) {
             throw missing();
         }
         List<Option> options = options(poll.id);
         Set<Integer> selected = member == null || poll.legacy() ? Collections.emptySet() : selected(poll.id, member);
-        Detail detail = new Detail(poll, now, options, selected, manage, member);
+        List<VoteMedia.Asset> attachments = new ArrayList<>();
+        if (!poll.legacy()) {
+            for (VoteMedia.Attachment attachment : media.list(poll.id)) {
+                if (attachment.slot == VoteMedia.POLL_SLOT) attachments.add(attachment.asset);
+                else if (attachment.slot >= 0 && attachment.slot < options.size()) {
+                    options.get(attachment.slot).media = attachment.asset;
+                }
+            }
+        }
+        Detail detail = new Detail(poll, now, options, attachments, selected, manage, member);
         if (!detail.resultsVisible) return detail;
 
         Map<Integer, Long> counts = new LinkedHashMap<>();

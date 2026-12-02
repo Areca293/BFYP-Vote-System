@@ -18,6 +18,8 @@ public final class VoteRules {
         public String title;
         public String description;
         public List<String> options;
+        public List<String> mediaIds;
+        public List<String> optionMediaIds;
         public Integer maxChoices;
         public Boolean anonymous;
         public Visibility visibility;

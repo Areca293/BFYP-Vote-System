@@ -3,12 +3,14 @@
 Run from the repository root with BFYP_TEST_URL and BFYP_TEST_SETUP_TOKEN set.
 The suite creates fictional accounts, polls and announcements in that deployment.
 """
+import base64
 import concurrent.futures
 import http.cookiejar
 import json
 import os
 import time
 import unittest
+import urllib.error
 import urllib.request
 import uuid
 
@@ -217,6 +219,86 @@ class VoteApi(unittest.TestCase):
         self.assertTrue(legacy["poll"]["legacy"])
         self.assertEqual(legacy["poll"]["state"], "CLOSED")
         self.submit(legacy, self.choices(legacy)[:1], self.voter, "POLL_NOT_OPEN")
+
+    def upload_media(self, contents, name, token=None, expected="0"):
+        boundary = "bfyp-qa-" + uuid.uuid4().hex
+        body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
+                "Content-Type: application/octet-stream\r\n\r\n").encode() + contents
+        body += f"\r\n--{boundary}--\r\n".encode()
+        headers = {"Content-Type": "multipart/form-data; boundary=" + boundary}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        req = urllib.request.Request(BASE + "/api/vote-media", data=body, headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as response:
+            payload = json.load(response)
+        self.assertEqual(payload["code"], expected, payload)
+        return payload["data"]
+
+    def test_media_attachment_privacy_range_and_restore(self):
+        image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=")
+        sample = os.environ.get("BFYP_TEST_MP4")
+        if sample:
+            with open(sample, "rb") as file:
+                video = file.read()
+        else:
+            video = bytes.fromhex("000000186674797069736f6d00000000") + b"isommp42"
+        self.upload_media(image, "image.png", expected="SIGN_IN")
+        self.upload_media(b"<html>file</html>", "fake.mp4", self.owner, "INVALID_MEDIA")
+        photo = self.upload_media(image, "photo.png", self.owner)
+        clip = self.upload_media(video, "clip.mp4", self.owner)
+        self.assertEqual((photo["kind"], clip["kind"]), ("image", "video"))
+        self.assertEqual(clip["size"], len(video))
+        unknown = BASE + "/api/vote-media/" + photo["id"]
+        with self.assertRaises(urllib.error.HTTPError) as hidden:
+            urllib.request.urlopen(unknown, timeout=15)
+        self.assertEqual(hidden.exception.code, 404)
+        request("/api/votes", "POST", self.draft(mediaIds=[photo["id"]]), self.other, "INVALID_MEDIA")
+        draft = self.create(mediaIds=[photo["id"]], optionMediaIds=[None, clip["id"], None])
+        self.assertEqual(draft["media"][0]["id"], photo["id"])
+        self.assertEqual(draft["options"][1]["media"]["id"], clip["id"])
+        own = urllib.request.Request(unknown, headers={"Authorization": "Bearer " + self.owner})
+        with urllib.request.urlopen(own, timeout=15) as response:
+            self.assertEqual(response.read(), image)
+        self.publish(draft)
+        with urllib.request.urlopen(unknown, timeout=15) as response:
+            self.assertEqual(response.headers.get_content_type(), "image/png")
+            self.assertEqual(response.read(), image)
+        video_path = BASE + "/api/vote-media/" + clip["id"]
+        partial = urllib.request.Request(video_path, headers={"Range": "bytes=0-15"})
+        with urllib.request.urlopen(partial, timeout=15) as response:
+            self.assertEqual(response.status, 206)
+            self.assertEqual(response.read(), video[:16])
+            self.assertEqual(response.headers.get_content_type(), "video/mp4")
+        path = self.path(draft)
+        request(path, "DELETE", token=self.owner, expected="FORBIDDEN")
+        request(path, "DELETE", opener=self.admin)
+        request(path, token=self.owner, expected="POLL_NOT_FOUND")
+        with self.assertRaises(urllib.error.HTTPError) as hidden:
+            urllib.request.urlopen(unknown, timeout=15)
+        self.assertEqual(hidden.exception.code, 404)
+        removed = request("/api/votes?scope=admin&filter=removed", opener=self.admin)["items"]
+        self.assertIn(draft["poll"]["id"], [item["id"] for item in removed])
+        request(path + "/restore", "POST", {}, opener=self.admin)
+        self.assertEqual(request(path)["media"][0]["id"], photo["id"])
+
+    def test_notice_recycle_bin_and_draft_publication(self):
+        path = "/api/admin/notices"
+        data = {"title": self.prefix + " 内容管理", "summary": "测试", "body": "一行\n文字 <内容>"}
+        request(path, "POST", data, token=self.owner, expected="FORBIDDEN")
+        notice_id = request(path, "POST", data, opener=self.admin)
+        admin_detail = path + "/" + str(notice_id)
+        public_detail = "/api/notices/" + str(notice_id)
+        request(public_detail, expected="NOTICE_NOT_FOUND")
+        request(admin_detail + "/publish", "POST", {}, opener=self.admin)
+        self.assertEqual(request(public_detail)["content"], "<p>一行<br>文字 &lt;内容&gt;</p>")
+        request(admin_detail, "DELETE", opener=self.admin)
+        request(public_detail, expected="NOTICE_NOT_FOUND")
+        self.assertIn(notice_id, [item["id"] for item in request(path + "?removed=true", opener=self.admin)])
+        request(admin_detail + "/restore", "POST", {}, opener=self.admin)
+        self.assertEqual(request(public_detail)["title"], data["title"])
+
+    def test_wechat_requires_server_configuration(self):
+        request("/api/members/wechat", "POST", {"code": "test-code"}, expected="WECHAT_UNCONFIGURED")
 
 
 if __name__ == "__main__":

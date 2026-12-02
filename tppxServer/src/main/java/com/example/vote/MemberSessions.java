@@ -83,6 +83,21 @@ public class MemberSessions {
         return newSession(member);
     }
 
+    @Transactional
+    public Login loginWithWechat(WechatCodeExchange.Identity identity) {
+        db.queryForObject("SELECT name FROM bfyp_vote_guard WHERE name='accounts' FOR UPDATE", String.class);
+        List<Member> accounts = db.query("SELECT y.id,y.name FROM bfyp_wechat_member w "
+                        + "JOIN yonghu y ON y.id=w.member_id WHERE w.app_id=? AND w.open_id=?",
+                (rs, row) -> new Member(rs.getLong("id"), rs.getString("name")), identity.appId, identity.openId);
+        if (!accounts.isEmpty()) return newSession(accounts.get(0));
+        String name = "微信用户 " + SecureUtil.sha256(identity.appId + ":" + identity.openId).substring(0, 10);
+        db.update("INSERT INTO yonghu (name) VALUES (?)", name);
+        long id = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        db.update("INSERT INTO bfyp_wechat_member (app_id,open_id,member_id) VALUES (?,?,?)",
+                identity.appId, identity.openId, id);
+        return newSession(new Member(id, name));
+    }
+
     private Login newSession(Member member) {
         byte[] random = new byte[32];
         RANDOM.nextBytes(random);

@@ -5,6 +5,7 @@ import com.example.common.config.AdminAccess;
 import com.example.vote.MemberSessions;
 import com.example.vote.MemberSessions.Member;
 import com.example.vote.Polls;
+import com.example.vote.WechatCodeExchange;
 import com.example.vote.VoteRules.Draft;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,15 +17,21 @@ import java.util.List;
 public class VoteController {
     private final MemberSessions sessions;
     private final Polls polls;
+    private final WechatCodeExchange wechat;
 
-    public VoteController(MemberSessions sessions, Polls polls) {
+    public VoteController(MemberSessions sessions, Polls polls, WechatCodeExchange wechat) {
         this.sessions = sessions;
         this.polls = polls;
+        this.wechat = wechat;
     }
 
     public static final class Credentials {
         public String name;
         public String password;
+    }
+
+    public static final class WechatLogin {
+        public String code;
     }
 
     public static final class Ballot {
@@ -44,6 +51,11 @@ public class VoteController {
     @PostMapping("/members/login")
     public Result<MemberSessions.Login> login(@RequestBody Credentials credentials) {
         return Result.success(sessions.login(credentials.name, credentials.password));
+    }
+
+    @PostMapping("/members/wechat")
+    public Result<MemberSessions.Login> wechatLogin(@RequestBody WechatLogin request) {
+        return Result.success(sessions.loginWithWechat(wechat.exchange(request.code)));
     }
 
     @GetMapping("/members/me")
@@ -100,6 +112,20 @@ public class VoteController {
     @PostMapping("/votes/{id}/ballots")
     public Result<Polls.Detail> vote(@PathVariable int id, @RequestBody Ballot ballot, HttpServletRequest request) {
         return Result.success(polls.vote(id, ballot.optionIds, sessions.require(token(request)).id));
+    }
+
+    @DeleteMapping("/votes/{id}")
+    public Result remove(@PathVariable int id, HttpServletRequest request) {
+        AdminAccess.require(request);
+        polls.setRemoved(id, true);
+        return Result.success();
+    }
+
+    @PostMapping("/votes/{id}/restore")
+    public Result restore(@PathVariable int id, HttpServletRequest request) {
+        AdminAccess.require(request);
+        polls.setRemoved(id, false);
+        return Result.success();
     }
 
     private Long manager(HttpServletRequest request, boolean admin) {
