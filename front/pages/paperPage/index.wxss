@@ -1,75 +1,15 @@
-/* pages/detail/detail.wxss */
-page {
-  background-color: #eaf3fb;
-}
-.container {
-  padding:0 20rpx;
-  background-color: #eaf3fb;
-  color:#343434;
-  overflow: auto;
-} 
-.title {
-  text-align: center;
-  font-size:32rpx;
-
-  padding:30rpx 0 20rpx;
-}
-.des {
-  padding:0 30rpx;
-  line-height:50rpx;
-  font-size:28rpx;
-  margin-bottom:24rpx;
-}
-.question {
-  padding:0 20rpx;
-}
-.questionB {
-  padding:0 20rpx;
-  border-radius:5px;
-  background-color: white;
-  margin-top:24rpx;
-}
-.questionB .questionT {
-  padding:20rpx 0;
-  border-bottom:1px solid #58a6f6;
-  font-size:32rpx;
-  color:#58a6f6;
-}
-.questionT text {
-  color:red;
-}
-.radio {
-  display:block;
-  font-size:30rpx;
-  padding:20rpx;
-  border-bottom:1rpx dashed #dadada;
-}
-.radio:last-child {
-  border-bottom:none;
-}
-.radio radio {
-  margin-right:20rpx;
-}
-.textarea {
-  padding:24rpx;
-}
- .questionA textarea {
-  width:100%;
-  height:160rpx;
-  padding:20rpx; 
-  box-sizing: border-box; 
-  font-size:30rpx;
-  border:1rpx solid #dadada;
-  border-radius: 5px;
-  word-break: break-all;
-} 
-.btn {
-  width:80%;
-  height:40px;
-  background-color: #58a6f6;
-  border-radius: 40px;
-  color:white;
-  margin:24rpx auto;
-  font-size:32rpx;
-  border:none;
-}
+.board { position: relative; overflow: hidden; background: #faeaf0; padding: 22px 18px 18px; border-radius: 12px; }
+.board-copy { position: relative; z-index: 1; padding-right: 66px; }
+.board-copy .body { margin-top: 6px; }
+.board-action { margin-top: 18px; display: inline-flex; gap: 12px; min-width: 126px; }
+.ballot-mark { position: absolute; width: 86px; height: 82px; top: 16px; right: 12px; color: #94234f; }
+.mark-paper { position: absolute; inset: 3px 20px 34px 24px; padding: 8px; border: 2px solid currentColor; border-radius: 4px; background: #fff; transform: rotate(13deg); }
+.mark-paper view { height: 2px; margin: 4px 0; background: currentColor; }
+.mark-paper view:last-child { width: 60%; }
+.mark-box { position: absolute; inset: 39px 9px 5px 12px; border: 2px solid currentColor; border-radius: 5px; background: #f5dbe5; }
+.mark-box::after { content: ''; position: absolute; inset: 12px 18px auto; height: 2px; background: currentColor; }
+.notice-strip { min-height: 48px; margin-top: 12px; padding: 0 12px; background: #fff; border: 1px solid #eae2e6; border-radius: 8px; gap: 12px; }
+.notice-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shrink { flex-shrink: 0; }
+.board + .section-head, .notice-strip + .section-head { margin-top: 22px; }
+.load-more { margin-top: 12px; }

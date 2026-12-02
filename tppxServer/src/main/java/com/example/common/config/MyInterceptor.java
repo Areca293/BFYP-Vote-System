@@ -1,35 +1,44 @@
 package com.example.common.config;
 
-import com.example.entity.Account;
+import com.example.common.Result;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.servlet.HandlerInterceptor;
-import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-/**
- * 拦截器
- * @author nsw
- */
 public class MyInterceptor implements HandlerInterceptor {
+    private final ObjectMapper json;
+
+    public MyInterceptor(ObjectMapper json) {
+        this.json = json;
+    }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse
-            response, Object handler) throws Exception {
-        Account user = (Account) request.getSession().getAttribute("user");
-        if (user == null) {
-            // 重定向到登录页
-            response.sendRedirect("/end/page/login.html");
-            return false;
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        String path = request.getServletPath();
+        if (!AdminAccess.isAdmin(request)) {
+            if (path.startsWith("/end/page/")) {
+                response.sendRedirect("/end/page/login.html");
+                return false;
+            }
+            return reject(response, "FORBIDDEN", "需要管理员权限");
+        }
+        if (path.startsWith("/scoreInfo/") || isLegacyPollWrite(path, request.getMethod())) {
+            return reject(response, "RETIRED", "请使用投票管理的新入口，历史记录仅供查阅");
         }
         return true;
     }
-    @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse
-            response, Object handler, ModelAndView modelAndView) throws Exception {
+
+    private boolean isLegacyPollWrite(String path, String method) {
+        boolean legacy = path.equals("/toupiaobiaotiInfo") || path.startsWith("/toupiaobiaotiInfo/")
+                || path.equals("/xuanxiangInfo") || path.startsWith("/xuanxiangInfo/");
+        return legacy && (!"GET".equals(method) || path.contains("/changeStatus/"));
     }
-    @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse
-            response, Object handler, Exception ex) throws Exception {
+
+    private boolean reject(HttpServletResponse response, String code, String message) throws Exception {
+        response.setContentType("application/json;charset=UTF-8");
+        json.writeValue(response.getOutputStream(), Result.error(code, message));
+        return false;
     }
 }

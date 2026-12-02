@@ -1,0 +1,8 @@
+.intro { margin: 4px 0 16px; }
+.profile-fields { padding: 14px; }
+.avatar-row { gap: 12px; font-size: 14px; }
+.avatar-button { width: auto !important; margin: 0; gap: 8px; }
+.avatar-preview { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #f0ebef; }
+.nickname-field { margin-top: 16px; }
+.save-profile { margin-top: 16px; }
+.skip-profile { margin-top: 6px; background: transparent; color: #625666; }

@@ -1,0 +1,6 @@
+<view wx:if="{{asset}}" class="media">
+  <view wx:if="{{error}}" class="feedback" aria-live="polite">{{error}} <button class="retry" bindtap="retry">重试</button></view>
+  <image wx:elif="{{src && asset.kind === 'image'}}" class="photo" src="{{src}}" mode="aspectFit" bindtap="showImage" binderror="displayError" aria-label="投票图片，点击查看大图" />
+  <video wx:elif="{{src}}" class="video" src="{{src}}" object-fit="contain" show-fullscreen-btn binderror="displayError" />
+  <view wx:else class="feedback" aria-live="polite">正在加载媒体…</view>
+</view>

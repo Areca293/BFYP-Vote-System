@@ -1,391 +1,86 @@
-import {request} from "../../request/index.js";
-import {config} from "../../request/config.js";
-const util = require('../../utils/util.js')
+const api = require('../../request/votes')
+
 Page({
-  data: {
-    isLogin: 0,//1登陆0未登陆
-    userinfo:{},//用户
-    avatarUrl:'',//头像
-    price:0,
-    array: ['注册用户'],
-    leixing: '注册用户',
-    name:'',
-    code:'',
+  data: { member: null, avatar: '', busy: false, error: '' },
+
+  onShow() {
+    this.refresh()
   },
-  //登陆
-  login:function(userinfo){
-    let data = {name:userinfo.nickName, password: 123456}
-    request({url:"/login", data:data, method:"POST"}).then(res => {
-      if (res.code === "0") {
-        console.log("登陆成功之后："+res.data);
-        wx.showToast({
-          title: '登陆成功',
-          mask: true
-        })
-        //获取后存储本地数据
-        this.setData({
-          isShow: false,
-          isLogin:1,
-          userinfo: res.data,
-        });
-        // 存到localStorage里
-        wx.setStorageSync('user', res.data)
-      }else{
-        wx.showToast({
-          title: '登陆失败',
-          mask: true
-        })
-      }
-    })
-  },
-  onShow(){
-    const user = wx.getStorageSync('user');
-    if (!user || !user.id) {
-      this.setData({ isLogin: 0, userinfo: {}, avatarUrl: '' });
-      wx.navigateTo({
-        url: '/pages/login/index'
-      });
-      return;
+
+  async refresh() {
+    const current = api.session()
+    const refresh = (this.refreshId || 0) + 1
+    this.refreshId = refresh
+    const member = current ? current.member : null
+    if (!member || !this.data.member || this.data.member.id !== member.id) {
+      this.avatarKey = ''
+      this.setData({ avatar: '' })
     }
-    this.setData({
-      isLogin: 1,
-      userinfo: user,
-      avatarUrl: config.baseFileUrl + user.zhaopian,
-    });
-    wx.request({
-      url: 'http://localhost:8888' + '/yonghu/'+user.id,
-      method: 'get',
-      success: res2 => {
-          if (res2.data.code != '0') {
-              util.customModal(res2.data.msg, true)
-              return;
-          }
-         let userinfo = res2.data.data
-         wx.setStorageSync('user',userinfo);
-          this.setData({
-              userinfo:res2.data.data
-          })
-      },
-      complete: function () {
-          wx.hideLoading()
-      }
-  })
-  },
-  bindPickerChange: function (e) {
-    var indexs = e.detail.value;
-    this.setData({
-      index: indexs
-    })
-	if (indexs == 0) {this.setData({leixing: '注册用户'})}
-    
-  },
-  recharge() {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 充值页面
-      wx.navigateTo({
-        url: '/pages/pay/index'
-      });
-    }
-  },
-  navigateToOrder(e) {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      let status = e.currentTarget.dataset.status;
-      // 跳转到 订单页面
-      wx.navigateTo({
-        url: '/pages/orderInfo/index?status=' + status
-      });
-    }
-  },
-  collect1() {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 订单页面
-      wx.navigateTo({
-        url: '/pages/collect/index'
-      });
-    }
-  },
-  collect2() {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 订单页面
-      wx.navigateTo({
-        url: '/pages/paperPage/index'
-      });
-    }
-  },
-  zhuceyonghuupdt2(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/Zhuceyonghuupdt2/index'
-      });
+    this.setData({ member, error: '', busy: Boolean(current) })
+    if (!current) return
+    try {
+      const updated = await api.request('/members/me')
+      if (this.refreshId !== refresh) return
+      this.setData({ member: updated })
+      this.loadAvatar(updated, refresh)
+    } catch (error) {
+      if (this.refreshId !== refresh) return
+      if (error.code === 'SIGN_IN') {
+        this.avatarKey = ''
+        this.setData({ member: null, avatar: '' })
+      } else this.setData({ error: error.message })
+    } finally {
+      if (this.refreshId === refresh) this.setData({ busy: false })
     }
   },
 
-  dingdanxinxiList2(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/Dingdanxinxilist2/index'
-      });
+  async loadAvatar(member, refresh) {
+    const key = member.avatarVersion ? member.id + ':' + member.avatarVersion : ''
+    if (this.avatarKey === key) return
+    this.avatarKey = ''
+    this.setData({ avatar: '' })
+    if (!key) return
+    try {
+      const avatar = await api.downloadWechatAvatar()
+      if (this.refreshId !== refresh) return
+      this.avatarKey = key
+      this.setData({ avatar })
+    } catch (error) {
+      // Keep the account usable if the optional avatar is unavailable.
     }
   },
-  liuyan(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/liulanbanlist/index'
-      });
-    }
-  },
-  zhifu(){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/zhifu/index'
-      });
-    }
-  },
-    goumaiList2(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/Goumailist2/index'
-      });
-    }
-  },
-    wodecheliangList2(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/Wodechelianglist2/index'
-      });
-    }
-  },
-    
-  navigateToXuexiao(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/userinfo/index'
-      });
-    }
-  },
-  navigateToqingjia(e) {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      wx.navigateTo({
-        url: '/pages/qingjia/index'
-      });
-    }
-  },
-  navigateToCollect(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 地址页面
-      wx.navigateTo({
-        url: '/pages/collect/index',
-      });
-    }
-  },
-  navigateToCart(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 地址页面
-      wx.navigateTo({
-        url: '/pages/resetPass/index',
-      });
-    }
-  },
-  navigateToChuru(e){
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 地址页面
-      wx.navigateTo({
-        url: '/pages/orderInfo/index',
-      });
-    }
-  },
-  navigateToAddress(e) {
-    let user = wx.getStorageSync('user');
-    if (!user) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-    } else {
-      // 跳转到 地址页面
-      wx.navigateTo({
-        url: '/pages/address/index',
-      });
-    }
-  },
-  exitAccount:function(event){
-    wx.showModal({
-      title: '提示',
-      content: '点击确定将退应用',
-      showCancel: true,
-      success: function (res) {
-        if (res.cancel) {
-          //点击取消,默认隐藏弹框
-        } else {
-          //清理数据(全局用户数据)
-          wx.removeStorageSync("user")
-          wx.removeStorageSync("userId")
-          wx.removeStorageSync("userName")
-          wx.showToast({
-            title: '退出成功!',
-          })
-          wx.reLaunch({
-            url: '../login/index',
-            success: function (res) { },
-            fail: function (res) { },
-            complete: function (res) { },
-          })
-        }
-      }
-    })
-  },
-  nameInput: function (e) {
-    this.setData({name: e.detail.value})
-},
-codeInput: function (e) {
-    this.setData({code: e.detail.value})
-},
-  formSubmit() {
-    let name = this.data.name
-    let code = this.data.code
-    let leixing = this.data.leixing
 
-    if (!name) {
-        util.customModal('姓名不能为空', true)
-        return;
+  editWechatProfile() {
+    wx.navigateTo({ url: '/pages/wechat-profile/index' })
+  },
+
+  signIn() {
+    api.signIn()
+  },
+
+  openHistory(event) {
+    if (!api.session()) {
+      api.signIn()
+      return
     }
+    wx.navigateTo({ url: '/pages/mine/index?scope=' + event.currentTarget.dataset.scope })
+  },
 
-    if (!code) {
-        util.customModal('工号不能为空', true)
-        return;
+  async logout() {
+    if (this.data.busy) return
+    this.setData({ busy: true, error: '' })
+    try {
+      await api.request('/members/logout', 'POST', {})
+      api.forgetSession()
+      this.refreshId = (this.refreshId || 0) + 1
+      this.avatarKey = ''
+      this.setData({ member: null, avatar: '' })
+      wx.showToast({ title: '已退出', icon: 'success' })
+    } catch (error) {
+      if (error.code === 'SIGN_IN') this.refresh()
+      else this.setData({ error: error.message })
+    } finally {
+      this.setData({ busy: false })
     }
-
-    wx.showLoading({title: '加载中'})
-    wx.request({
-        url: 'http://localhost:8888' + '/yonghu/bindUser',
-        method: 'post',
-        data: {
-            name: name,
-            code: code,
-            level: leixing,
-            yonghuId:this.data.userinfo.id
-        },
-        success: res => {
-            if (res.data.code != '0') {
-                util.customModal(res.data.msg, true)
-                return;
-            }
-            // 绑定成功
-            this.setData({verify: 1})
-            wx.setStorageSync('verify',1);
-            wx.request({
-                url: 'http://localhost:8888' + '/yonghu/'+this.data.userinfo.id,
-                method: 'get',
-                success: res2 => {
-                    if (res2.data.code != '0') {
-                        util.customModal(res2.data.msg, true)
-                        return;
-                    }
-                   let userinfo = res2.data.data
-                   wx.setStorageSync('user',userinfo);
-                    this.setData({
-                        userinfo:res2.data.data
-                    })
-                },
-                complete: function () {
-                    wx.hideLoading()
-                }
-            })
-        },
-        complete: function () {
-            wx.hideLoading()
-        }
-    })
-
-},
+  }
 })

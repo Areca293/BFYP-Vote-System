@@ -1,25 +1,42 @@
-<view>
-  <!-- 答题区 -->
-  <view class="container">
-  <view class="question">
-    <view class="questionB" data-index="{{index}}"  wx:for-index="index">
-      <view class="questionT">
-      <text wx:if="{{item.isMust == 1}}">*</text>
-        {{index+1}}.{{ item.name }}
-      </view>
-      <view class="questionA">
-        <radio-group class="radio-group"  bindchange="radioChange">
-          <label class="radio" wx:for="{{item.options}}" wx:key="{{index2}}" wx:for-item="option">
-            <radio data-index="{{optionIndex}}"  wx:for-index="optionIndex"
-              color="#87CEFA"
-              value="{{item.questionId}}+{{option.answerId}}" checked="{{checked}}">{{option.answer}}</radio>
-            <text>\n</text>
-          </label>
-        </radio-group>
-      </view>
+<view class="shell">
+  <view class="board">
+    <view class="board-copy">
+      <view class="screen-title">投票广场</view>
+      <view class="body muted">为活动、提案和日常决定收集意见。</view>
     </view>
+    <view class="ballot-mark" aria-hidden="true">
+      <view class="mark-paper"><view></view><view></view><view></view></view>
+      <view class="mark-box"></view>
+    </view>
+    <button class="btn primary board-action" bindtap="createPoll">发起投票 <text aria-hidden="true">＋</text></button>
   </view>
-  <button class="btn" bindtap="next" wx:if="{{hasNext}}">下一题</button>
-  <button class="btn" bindtap="submit" wx:else>评估</button>
+
+  <navigator wx:if="{{notices.length}}" class="notice-strip row between" url="/pages/notices/index?id={{notices[0].id}}">
+    <text class="notice-title">{{notices[0].title}}</text><text class="accent small shrink">公告 ›</text>
+  </navigator>
+
+  <view class="section-head"><view class="section-title">浏览投票</view></view>
+  <view class="tabs" aria-label="按投票状态筛选">
+    <button wx:for="{{filters}}" wx:key="id" class="tab {{filter === item.id ? 'active' : ''}}" data-filter="{{item.id}}" bindtap="filterBy">{{item.text}}</button>
   </view>
+
+  <view wx:if="{{loading}}" class="panel feedback" aria-live="polite">正在加载投票…</view>
+  <view wx:if="{{error}}" class="panel feedback error" aria-live="polite">
+    <view>{{error}}</view><button class="btn secondary" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{!loading && !items.length}}" class="panel feedback">
+    <view class="feedback-title">暂无{{filter === 'open' ? '进行中的' : filter === 'closed' ? '已结束的' : ''}}投票</view>
+    <view class="muted small">{{filter === 'all' ? '创建一项投票，与朋友一起做决定。' : '试试切换到全部投票。'}}</view>
+  </view>
+
+  <view wx:if="{{items.length}}" class="panel poll-list">
+    <button wx:for="{{items}}" wx:key="id" class="poll-row" data-id="{{item.id}}" bindtap="openPoll">
+      <view class="poll-identity">
+        <view class="poll-title">{{item.title}}</view>
+        <view class="small muted poll-meta">{{item.modeLabel}} · {{item.timeLabel}}</view>
+      </view>
+      <view class="badge {{item.state}}">{{item.stateLabel}}</view>
+    </button>
+  </view>
+  <button wx:if="{{hasMore}}" class="btn secondary load-more" loading="{{moreLoading}}" bindtap="loadMore">加载更多</button>
 </view>

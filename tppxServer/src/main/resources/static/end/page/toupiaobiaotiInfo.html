@@ -1,422 +1,150 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v-on="http://www.w3.org/1999/xhtml"
-      xmlns:v-bind="http://www.w3.org/1999/xhtml">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <meta http-equiv="pragma" content="no-cache" />
-    <meta http-equiv="expires" content="Wed, 26 Feb 1997 08:21:57 GMT"/>
-    <title>投票标题</title>
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/common.css">
-    <link rel="stylesheet" href="../css/nav.css">
-    <link rel="stylesheet" href="../css/font-awesome.css">
-    <link rel="stylesheet" href="../css/element/index.css">
-	<link rel="stylesheet" href="../css/hsg.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BFYP 投票管理</title>
+  <link rel="stylesheet" href="../css/votes.css">
+  <script defer src="../js/vue2.6.11/vue.min.js"></script>
+  <script defer src="../js/admin-api.js"></script>
+  <script defer src="../js/votes.js"></script>
 </head>
 <body>
-<div id="wrapper" v-cloak>
-    <div >
-        <div style="padding: 0 20px">
-            <div>
-                <div style="color: #666; font-weight: bold; border-bottom: 1px solid #ccc; padding: 10px 0; margin-bottom: 20px; font-size: 30px;">投票标题</div>
-            </div>
-            <div style="margin-top: 10px">
-                <div style="border: 1px solid #ff6b31;">
-                    <div style="padding: 5px; border-bottom: 1px solid #ff6b31; color: white; background-color: #ff6b31;">投票标题表</div>
-                    <div style="border: 1px solid #ccc; padding: 10px">
-                        <div class="table-responsive">
-                            <div class="nx-table-header" style="position: relative">
-                                <button class="btn btn-sm btn-primary" v-on:click="add()">新增</button>
-                                <input type="text" placeholder="请输入搜索内容" v-model="name" @keyup.enter="loadTable(1)">
-                                <i class="glyphicon glyphicon-search" style="margin-left: -20px"></i>
-                            </div>
-                            <table class="table table-striped table-bordered table-hover">
-                                <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>标题</th>
-                                    <th>设置题目选项</th>
-                                    <th>操作</th>
-                                </tr>
-                                </thead>
-                                <tbody v-for="obj in objs">
-                                <tr>
-                                    <td>{{obj.id}}</td>
-									<td>{{obj.biaoti}}</td>
-                                    <td>
-                                        <button class="btn btn-primary btn-xs" v-on:click="xuanxiang(obj)">设置题目选项</button>
-                                    </td>
-                                    <td>
-                                        <button class="btn btn-primary btn-xs" @click="init(obj)">编辑</button>
-
-
-
-                                        <button class="btn btn-danger btn-xs" @click="del(obj.id)">删除</button>                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-							<!--danhxexiaxnshi-->
-                            <nav aria-label="Page navigation example">
-                                <ul class="pagination">
-                                    <li class="page-item" v-bind:class="{ disabled: preActive }">
-                                        <a class="page-link" href="javascript:void(0)"
-                                           v-on:click="loadTable(pageInfo.pageNum - 1)">上一页</a>
-                                    </li>
-                                    <li class="page-item">
-                                        <a class="page-link" href="javascript:void(0)" v-if="pageInfo.pageNum > 1" v-on:click="loadTable(pageInfo.pageNum - 1)">{{pageInfo.pageNum - 1}}</a>
-                                    </li>
-                                    <li class="page-item disabled">
-                                        <a class="page-link" aria-disabled="true" href="javascript:void(0)">{{pageInfo.pageNum}}</a>
-                                    </li>
-                                    <li class="page-item">
-                                        <a class="page-link" href="javascript:void(0)" v-if="pageInfo.hasNextPage" v-on:click="loadTable(pageInfo.pageNum + 1)">{{pageInfo.pageNum + 1}}</a>
-                                    </li>
-                                    <li class="page-item" v-bind:class="{ disabled: nextActive }">
-                                        <a class="page-link" href="javascript:void(0)" v-on:click="loadTable(pageInfo.hasNextPage? (pageInfo.pageNum + 1) : pageInfo.pageNum)">下一页</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<main id="votes" class="workspace" v-cloak>
+  <header class="page-header">
+    <div>
+      <h1>{{ statistics ? '投票统计' : '投票管理' }}</h1>
+      <p>{{ statistics ? '选择一项投票查看票数和占比。' : '编辑草稿、上传附件，并管理已发布的投票。' }}</p>
     </div>
-    <div class="modal" tabindex="-1" role="dialog" id="mod">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <span class="modal-title">请填写信息</span>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <form class="form-horizontal">
-                        <input type="hidden" id="id" name="id" v-model="entity.id">
-                        <div  class="form-group"><label class="col-sm-3 control-label">标题</label><div class="col-sm-7"><input type="text" class="form-control" v-model="entity.biaoti" style="width: 160px" placeholder="请输入标题" id="biaoti"></div></div>
+    <a v-if="statistics" class="button secondary" href="toupiaobiaotiInfo.html">投票管理</a>
+    <button v-else class="primary" type="button" @click="newDraft">新建投票</button>
+  </header>
 
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+  <div v-if="statistics && totals" class="totals" aria-label="全部数据">
+    <div><strong>{{ totals.toupiaoInfo }}</strong><span>投票与草稿</span></div>
+    <div><strong>{{ totals.verifiedBallots }}</strong><span>新系统有效选票</span></div>
+    <div><strong>{{ totals.archivedRecords }}</strong><span>归档原始票据</span></div>
+  </div>
+  <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <p v-if="message" class="message" role="status">{{ message }}</p>
 
-                    <button type="button" class="btn btn-primary" @click="update()">保存</button>
-                </div>
+  <div class="columns">
+    <section class="pane" aria-label="投票列表">
+      <div class="pane-head">
+        <h2>投票列表</h2>
+        <select v-model="filter" aria-label="按状态筛选" @change="loadList()">
+          <option value="all">全部</option>
+          <option value="open">进行中</option>
+          <option value="closed">已结束</option>
+          <option v-if="!statistics" value="removed">回收站</option>
+        </select>
+      </div>
+      <p v-if="loading && !items.length" role="status">加载中…</p>
+      <p v-else-if="!items.length">此筛选条件下暂无投票。</p>
+      <ul class="polls">
+        <li v-for="poll in items" :key="poll.id">
+          <button type="button" class="poll" :aria-pressed="detail && detail.poll.id === poll.id" @click="open(poll.id)">
+            <span class="poll-name">{{ poll.title || '未命名投票' }}</span><span class="status">{{ status(poll) }}</span>
+          </button>
+        </li>
+      </ul>
+      <button v-if="hasMore" type="button" class="secondary" :disabled="loading" @click="loadList(true)">加载更多</button>
+    </section>
+
+    <section class="pane details" aria-label="投票详情">
+      <form v-if="form" @submit.prevent="save">
+        <h2>{{ formId ? '编辑草稿' : '新建投票' }}</h2>
+        <label>投票标题<input v-model.trim="form.title" maxlength="50" required></label>
+        <label>说明<textarea v-model.trim="form.description" maxlength="1000" rows="3"></textarea></label>
+        <fieldset>
+          <legend>投票附件（最多 4 个）</legend>
+          <div v-for="(asset, index) in form.media" :key="asset.id" class="media-editor">
+            <img v-if="asset.kind === 'image'" class="vote-attachment" :src="assetUrl(asset)" alt="投票附件">
+            <video v-else class="vote-attachment" :src="assetUrl(asset)" controls preload="metadata"></video>
+            <button type="button" class="secondary" :disabled="uploading" @click="form.media.splice(index, 1)">移除附件</button>
+          </div>
+          <label v-if="form.media.length < 4">上传图片或视频
+            <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" :disabled="uploading" @change="upload($event)">
+          </label>
+          <p>图片 10 MB 以内，MP4 视频 40 MB 以内。</p>
+        </fieldset>
+        <fieldset>
+          <legend>投票选项</legend>
+          <div class="option-entry" v-for="(option, index) in form.options" :key="index">
+            <div class="option-field">
+              <input v-model.trim="form.options[index]" :aria-label="'选项 ' + (index + 1)" required maxlength="50">
+              <button type="button" class="secondary" v-if="form.options.length > 2" :disabled="uploading" @click="removeOption(index)">删除</button>
             </div>
-        </div>
-    </div>
-    <div class="modal" tabindex="-1" role="dialog" id="mod2">
-        <div class="modal-dialog" role="document" style="width: 1000px;height: 600px">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <span class="modal-title">请填写信息</span>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="entity={sex:'男'}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" name="id" v-model="biaotiID">
-                    <div class="table-responsive">
-                        <div class="nx-table-header">
-                            <button class="btn btn-sm btn-primary" v-on:click="addAnswer">新增选项</button>
-                        </div>
-                        <table class="table table-striped table-bordered table-hover" v-if="answers.length>0&&answers[0].xuanxiangmingcheng!=null">
-                            <thead>
-                            <tr>
-                                <th>序号</th>
-                                <th>选项</th>
-                                <th>操作</th>
-                            </tr>
-                            </thead>
-                            <tbody v-for="(obj,index) in answers">
-                            <tr>
-                                <td>{{index+1}}</td>
-                                <td>
-                                    <input type="text" class="form-control" v-model="obj.xuanxiangmingcheng" required>
-                                </td>
-                                <td>
-                                    <button class="btn btn-danger btn-xs" v-on:click="delItem(index)">删除选项</button>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
-                    <button type="button" class="btn btn-primary" v-on:click="sumbitItem">保存</button>
-                </div>
+            <div v-if="form.optionMedia[index]" class="media-editor">
+              <img v-if="form.optionMedia[index].kind === 'image'" class="vote-attachment" :src="assetUrl(form.optionMedia[index])" alt="选项附件">
+              <video v-else class="vote-attachment" :src="assetUrl(form.optionMedia[index])" controls preload="metadata"></video>
+              <button type="button" class="secondary" :disabled="uploading" @click="$set(form.optionMedia, index, null)">移除附件</button>
             </div>
+            <label>选项附件
+              <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" :disabled="uploading" @change="upload($event, index)">
+            </label>
+          </div>
+          <button type="button" class="secondary" v-if="form.options.length < 20" @click="addOption">添加选项</button>
+        </fieldset>
+        <p v-if="uploading" role="status">正在上传媒体…</p>
+        <label>最多可选项数 <span>设为 1 即为单选</span>
+          <input type="number" v-model.number="form.maxChoices" min="1" :max="form.options.length" required>
+        </label>
+        <label class="checkbox"><input type="checkbox" v-model="form.anonymous">匿名投票</label>
+        <label>结果可见性
+          <select v-model="form.visibility"><option v-for="(label, value) in visibility" :key="value" :value="value">{{ label }}</option></select>
+        </label>
+        <label>开始时间（留空则发布后立即开始）<input type="datetime-local" v-model="form.startsAt"></label>
+        <label>截止时间<input type="datetime-local" v-model="form.endsAt" required></label>
+        <div class="actions">
+          <button type="submit" class="primary" :disabled="busy || uploading">保存草稿</button>
+          <button type="button" class="secondary" :disabled="uploading" @click="form = null">返回</button>
         </div>
-    </div>
-</div>
+      </form>
+      <template v-else-if="detail">
+        <span class="status">{{ status(detail.poll) }}</span>
+        <h2 class="detail-title">{{ detail.poll.title || '未命名投票' }}</h2>
+        <p v-if="detail.description" class="description">{{ detail.description }}</p>
+        <div v-for="asset in detail.media" :key="asset.id" class="media-editor">
+          <img v-if="asset.kind === 'image'" class="vote-attachment" :src="assetUrl(asset)" alt="投票附件">
+          <video v-else class="vote-attachment" :src="assetUrl(asset)" controls preload="metadata"></video>
+        </div>
+        <dl v-if="!detail.poll.legacy" class="rules">
+          <div><dt>规则</dt><dd>{{ detail.poll.maxChoices === 1 ? '单选' : '最多选 ' + detail.poll.maxChoices + ' 项' }} · {{ detail.poll.anonymous ? '匿名' : '公开参与者' }}</dd></div>
+          <div><dt>结果可见性</dt><dd>{{ visibility[detail.visibility] }}</dd></div>
+          <div><dt>截止时间</dt><dd>{{ format(detail.poll.endsAt) }}</dd></div>
+        </dl>
+        <p v-else class="description">该投票使用旧版票据格式，保留历史结果。</p>
 
-<script src="../js/jquery-1.10.2.js"></script>
-<script src="../js/bootstrap.min.js"></script>
-<script src="../js/nav.js"></script>
-<script src="../js/my.js"></script>
-<script src="../js/vue2.6.11/vue.min.js"></script>
-<script src="../js/vue2.6.11/axios.js"></script>
-<script src="../js/element/index.js"></script>
-
-<script>
-    function checkValid(entity) {
-        if (!entity.biaoti || entity.biaoti === "") {alert("标题不能为空"); return false;}
-
-        return true;
-    }
-
-	new Vue({
-        el: '#wrapper',
-        data: {
-
-            authority: [],
-            permission: [],
-            storeUser: JSON.parse(localStorage.getItem("user")),
-            name: '',
-            user: {},
-
-			//youtupianimrl
-            objs: [],
-            pageInfo: {},
-            preActive: true,
-            nextActive: true,
-            biaotiID:'',
-            answers:[],
-			//youxia2sui
-			//youxxiabiaoxduan
-            entity: {
-
-            }
-        },
-        created:
-            function () {
-                this.loadTable(1);
-                this.user = JSON.parse(localStorage.getItem('user'));
-                axios.get("/permission/3").then(res => {
-                    if (res.data.code === '0') {
-                        this.permission = res.data.data;
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-                axios.get("/authority").then(res => {
-                    if (res.data.code === '0') {
-                        this.authority = res.data.data;
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-				//youcreatexia2sui
-				//youffxiaxbiaoxduan
-
-				//youtixing
-
-            },
-        methods: {
-            xuanxiang(o){
-                this.answers = [];
-                this.biaotiID=o.id
-                axios.get("/toupiaobiaotiInfo/getAnswersByQuestionId/"+o.id).then(res => {
-                    if (res.data.code === '0') {
-                        const answers = res.data.data;
-                        this.answers = answers;
-                        if(this.answers[0]){
-                            if(this.answers[0].xuanxiangmingcheng == null){
-                                this.answers = [];
-                            }
-                        }else {
-                            this.answers = [];
-                        }
-                        $('#mod2').modal('show');
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-            },
-            loadTable(pageNum) {
-                let name = this.name === '' ? "all" : this.name;
-                axios.get("/toupiaobiaotiInfo/page/" + name + "?pageNum=" + pageNum).then(res => {
-                    if (res.data.code === '0') {
-                        this.objs = res.data.data.list;
-                        res.data.data.list.forEach(item=>{
-                            //tupianloadtb
-							//dhjsuanxx
-                        })
-                        this.pageInfo = res.data.data;
-                        this.preActive = !(this.pageInfo.hasPreviousPage);
-                        this.nextActive = !(this.pageInfo.hasNextPage);
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-            },
-
-			//detaxiltiaozxhuan
-            init(o) {
-                 //if (this.user.level === "管理员")
-//                {}
-//                else
-//                {
-//                    msg('warning', '你没有权限操作');
-//                    return;
-//                }
-
-
-
-
-                this.entity = JSON.parse(JSON.stringify(o));
-				//tupianxinxiit4
-                $('#mod').modal('show');
-            },
-			//m_liangbuinit
-            add() {
-				//if (this.user.level === "管理员")
-//                {}
-//                else
-//                {
-//                    msg('warning', '你没有权限操作');
-//                    return;
-//                }
-
-
-
-
-
-				//list23Nfbr
-				//ssxessioxnduqxu
-                $('#mod').modal('show');
-            },
-            delItem(index){
-                this.answers.splice(index,1);
-            },
-            addAnswer(){
-                this.answers.push({xuanxiangmingcheng:''})
-            },
-            sumbitItem(){
-                axios.post("/toupiaobiaotiInfo/submitAnswer",{biaotiID:this.biaotiID,answers:this.answers}).then(res => {
-                    if (res.data.code === '0') {
-                        msg('success', '设置成功');
-                        $('#mod2').modal('hide');
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-            },
-            update() {
-                if (checkValid(this.entity)) {
-                    debugger
-                    if (!this.entity.id) {
-                        axios.post(
-                            "/toupiaobiaotiInfo", this.entity
-                        ).then(res => {
-                            if (res.data.code === '0') {
-                                msg('success', '添加成功');
-                                $('#mod').modal('hide');
-                                this.loadTable(1);
-                            } else {
-                                msg('error', res.data.msg);
-                            }
-                        })
-                    } else {
-                        axios.put(
-                            "/toupiaobiaotiInfo", this.entity
-                        ).then(res => {
-                            if (res.data.code === '0') {
-                                msg('success', '更新成功');
-                                $('#mod').modal('hide');
-                                this.loadTable(1);
-                            } else {
-                                msg('error', res.data.msg);
-                            }
-                        })
-                    }
-                }
-            },
-			//m_tupiansccsbaul
-            del(id) {
-                //if (this.user.level === "管理员")
-//                {}
-//                else
-//                {
-//                    msg('warning', '你没有权限操作');
-//                    return;
-//                }
-
-                let _this = this;
-                this.$confirm('确认删除？', '系统提示', {
-                    confirmButtonText: '确定',
-                    cancelButtonText: '取消',
-                    cancelButtonClass: 'btn-custom-cancel',
-                    type: 'warning'
-                }).then(function(){
-                    axios.delete("/toupiaobiaotiInfo/" + id).then(res => {
-                        if (res.data.code === '0') {
-                            msg('success', '删除成功');
-                            _this.loadTable(1);
-                        } else {
-                            msg('error', res.data.msg);
-                        }
-                    });
-                }).catch(function() {
-                    console.log("取消成功！");
-                });
-            },
-            downModel() {
-                location.href = '/toupiaobiaotiInfo/getExcelModel';
-            },
-			downExcel() {
-                location.href = '/toupiaobiaotiInfo/getExcel';
-            },
-            clickUpload: function (e) {
-                if (this.user.level === "管理员")
-                {}
-                else
-                {
-                    msg('warning', '你没有权限操作');
-                    return;
-                }
-            },
-            upload: function () {
-                let files = this.$refs.file.files;
-                for (let i = 0; i < files.length; i++) {
-                    let formData = new FormData();
-                    formData.append('file', files[i]);
-                    axios.post('/toupiaobiaotiInfo/upload', formData, {
-                        'Content-Type': 'multipart/form-data'
-                    }).then(res => {
-                        if (res.data.code === '0') {
-                            msg('success', '批量导入成功');
-                            this.loadTable(1);
-                        } else {
-                            msg('error', res.data.msg);
-                        }
-                    })
-                }
-            },
-			//youscwenjian
-            changeStatus(id){
-                let _this = this;
-                axios.get("/toupiaobiaotiInfo/changeStatus/" + id).then(res => {
-                    if (res.data.code === '0') {
-                        msg('success', '状态修改成功');
-                        _this.loadTable(this.pageInfo.pageNum);
-                    } else {
-                        msg('error', res.data.msg);
-                    }
-                });
-            },
-			//daxizhxifu
-			//x2suilafuxzhi
-            logout() {
-                logout();
-            }
-        }
-    })
-
-</script>
+        <div v-if="detail.resultsVisible" class="result-summary">
+          <strong>{{ detail.ballots }}</strong> 人参与 <strong>{{ detail.selections }}</strong> 项选择
+          <p>占比按总选择数计算。{{ tied ? '最高票并列。' : '' }}</p>
+        </div>
+        <h3>{{ detail.resultsVisible ? '选项统计' : '选项预览' }}</h3>
+        <ul class="results">
+          <li v-for="option in detail.options" :key="option.id">
+            <div class="result-label"><span>{{ option.text }}</span><span v-if="detail.resultsVisible">{{ option.votes }} 票 · {{ option.percentage }}%</span></div>
+            <img v-if="option.media && option.media.kind === 'image'" class="vote-attachment" :src="assetUrl(option.media)" alt="选项附件">
+            <video v-else-if="option.media" class="vote-attachment" :src="assetUrl(option.media)" controls preload="metadata"></video>
+            <div v-if="detail.resultsVisible" class="track" aria-hidden="true"><div :style="{width: option.percentage + '%'}"></div></div>
+          </li>
+        </ul>
+        <p v-if="detail.voters && detail.voters.length" class="description">参与者{{ detail.ballots > 50 ? '（前 50 位）' : '' }} · {{ detail.voters.join('、') }}</p>
+        <div v-if="!statistics" class="actions">
+          <button v-if="detail.poll.removed" type="button" class="primary" :disabled="busy" @click="act('restore')">恢复投票</button>
+          <template v-else>
+            <template v-if="detail.poll.state === 'DRAFT'">
+              <button type="button" class="secondary" @click="editDraft">编辑草稿</button>
+              <button type="button" class="primary" :disabled="busy" @click="act('publish')">发布投票</button>
+            </template>
+            <button v-else-if="detail.poll.state !== 'CLOSED'" type="button" class="secondary" :disabled="busy" @click="act('close')">提前结束</button>
+            <button type="button" class="danger-button" :disabled="busy" @click="act('remove')">移至回收站</button>
+          </template>
+        </div>
+      </template>
+      <p v-else>从左侧选择一项投票。</p>
+    </section>
+  </div>
+</main>
 </body>
 </html>

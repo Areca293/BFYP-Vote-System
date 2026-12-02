@@ -1,26 +1,39 @@
-<view class="user_info_wrap">
-  <view wx:if="{{isLogin === 1}}" class="user_img_wrap">
-    <image class="user_bg" src="../../imgs/head.jpg" ></image>
-    <view class="user_info">
-      <image class="user_icon" src="{{userinfo.avater}}"></image>
-      <view class="user_name">{{userinfo.name}}</view>
-    </view>
-  </view>
-  <view wx:else class="user_btn">
-    <navigator url="/pages/login/index?isTabBar=1&url=/pages/user/index" >登录</navigator>
-  </view>
-</view>
-<view class="user_content">·
-  <view class="user_main">
-   
-    <view class="app_info_wrap">
-      <view class="app_info_item app_info_contact">
-        <text> 联系客服</text>
-        <text>400-000-0000</text>
+<view class="shell">
+  <view class="screen-title top-title">我的投票</view>
+  <view class="profile panel">
+    <block wx:if="{{member}}">
+      <view class="account">
+        <image wx:if="{{avatar}}" class="account-avatar" src="{{avatar}}" mode="aspectFill" />
+        <view class="account-details">
+          <view class="section-title account-name">{{member.nickname || member.name}}</view>
+          <view class="small muted">{{member.wechatLinked ? '微信账号' : '投票账号'}}</view>
+        </view>
       </view>
-      <view class="app_info_item"><image class="nameImage2" src="../../icons/me.png"></image>关于我们</view>
-      <view class="app_info_item"><button type="warn"  class='btn-submit' size='default' bindtap="exitAccount">退出</button></view>
-  
+      <button wx:if="{{member.wechatLinked}}" class="btn secondary" bindtap="editWechatProfile">设置微信头像和昵称</button>
+    </block>
+    <block wx:else>
+      <view class="section-title">登录投票账号</view>
+      <view class="small muted">登录后可管理草稿和已发起的投票。</view>
+      <button class="btn primary" bindtap="signIn">登录 / 注册</button>
+    </block>
+    <view wx:if="{{busy}}" class="small muted" aria-live="polite">正在检查账号状态…</view>
+    <view wx:if="{{error}}" class="inline-error" aria-live="polite">
+      <view>{{error}}</view><button class="btn secondary" bindtap="refresh">重试</button>
     </view>
   </view>
+  <view class="panel">
+    <button class="poll-row" data-scope="mine" bindtap="openHistory">
+      <view class="poll-identity"><view class="poll-title">我发起的</view><view class="small muted">查看草稿、发布进度与结果</view></view>
+      <text class="accent">›</text>
+    </button>
+    <button class="poll-row" data-scope="voted" bindtap="openHistory">
+      <view class="poll-identity"><view class="poll-title">我参与的</view><view class="small muted">回看已提交的选票</view></view>
+      <text class="accent">›</text>
+    </button>
+    <navigator class="poll-row" url="/pages/notices/index">
+      <view class="poll-identity"><view class="poll-title">公告</view><view class="small muted">查看系统更新和活动通知</view></view>
+      <text class="accent">›</text>
+    </navigator>
+  </view>
+  <button wx:if="{{member}}" class="btn secondary full sign-out" loading="{{busy}}" disabled="{{busy}}" bindtap="logout">退出登录</button>
 </view>

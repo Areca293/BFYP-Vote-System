@@ -1,0 +1,27 @@
+<view class="shell">
+  <view class="screen-title">设置头像和昵称</view>
+  <view class="small muted intro">保存后将在「我的」页显示，可随时修改。</view>
+  <view wx:if="{{busy}}" class="panel feedback" aria-live="polite">正在加载资料…</view>
+  <view wx:elif="{{!ready}}" class="panel feedback">
+    <view class="danger" aria-live="polite">{{error}}</view>
+    <button class="btn secondary" bindtap="loadProfile">重试</button>
+  </view>
+  <form wx:else bindsubmit="save">
+    <view class="panel profile-fields">
+      <view class="row between avatar-row">
+        <view>头像</view>
+        <button class="btn secondary avatar-button" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{saving}}">
+          <image wx:if="{{avatar}}" class="avatar-preview" src="{{avatar}}" mode="aspectFill" />
+          <text>{{avatar ? '更换头像' : '选择微信头像'}}</text>
+        </button>
+      </view>
+      <label class="field nickname-field">
+        <text>昵称</text>
+        <input class="input" type="nickname" name="nickname" value="{{nickname}}" placeholder="点击输入框选择微信昵称" maxlength="64" disabled="{{saving}}" />
+      </label>
+      <view wx:if="{{error}}" class="inline-error" aria-live="polite">{{error}}</view>
+    </view>
+    <button class="btn primary full save-profile" form-type="submit" loading="{{saving}}" disabled="{{saving}}">保存资料</button>
+  </form>
+  <button class="btn full skip-profile" disabled="{{saving}}" bindtap="skip">{{first ? '稍后设置' : '返回'}}</button>
+</view>

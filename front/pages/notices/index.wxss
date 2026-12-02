@@ -1,0 +1,5 @@
+.notice { padding: 14px; overflow-wrap: anywhere; }
+.notice-summary { margin-top: 8px; white-space: pre-wrap; }
+
+.notice + .notice { margin-top: 10px; }
+.notice-summary { display: block; }

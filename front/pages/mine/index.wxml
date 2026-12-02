@@ -1,0 +1,23 @@
+<view class="shell">
+  <view class="screen-title top-title">{{heading}}</view>
+  <view wx:if="{{error}}" class="panel feedback error">
+    <view>{{error}}</view>
+    <button wx:if="{{signInRequired}}" class="btn secondary" bindtap="signIn">登录账号</button>
+    <button wx:else class="btn secondary" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{loading && !items.length}}" class="panel feedback" aria-live="polite">正在加载投票…</view>
+  <view wx:elif="{{!items.length}}" class="panel feedback">
+    <view class="feedback-title">暂无投票记录</view>
+    <navigator class="btn secondary" url="/pages/paperPage/index" open-type="switchTab">浏览投票</navigator>
+  </view>
+  <view wx:if="{{items.length}}" class="panel">
+    <button wx:for="{{items}}" wx:key="id" class="poll-row" data-id="{{item.id}}" bindtap="openPoll">
+      <view class="poll-identity">
+        <view class="poll-title">{{item.title}}</view>
+        <view class="small muted poll-meta">{{item.modeLabel}} · {{item.timeLabel}}</view>
+      </view>
+      <view class="badge {{item.state}}">{{item.stateLabel}}</view>
+    </button>
+  </view>
+  <button wx:if="{{hasMore}}" class="btn secondary load-more" loading="{{loading}}" bindtap="loadMore">加载更多</button>
+</view>

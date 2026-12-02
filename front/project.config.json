@@ -48,38 +48,14 @@
   },
   "condition": {
     "miniprogram": {
-      "list": [
-        {
-          "name": "详情页",
-          "pathName": "pages/info_detail/index",
-          "query": "id=4",
-          "scene": null
-        },
-        {
-          "name": "个人中心",
-          "pathName": "pages/user/index",
-          "query": "",
-          "scene": null
-        },
-        {
-          "name": "pages/search/search",
-          "pathName": "pages/search/search",
-          "query": "",
-          "scene": null
-        },
-        {
-          "name": "pages/login/index",
-          "pathName": "pages/login/index",
-          "query": "",
-          "scene": null
-        }
-      ]
+      "list": []
     }
   },
-  "libVersion": "2.20.1",
+  "libVersion": "3.18.1",
   "packOptions": {
     "ignore": [],
     "include": []
   },
-  "appid": "wx52c1973a2b2eeb3b"
+  "appid": "wx52c1973a2b2eeb3b",
+  "projectname": "BFYP Vote"
 }

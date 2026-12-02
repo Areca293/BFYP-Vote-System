@@ -1,6 +1,7 @@
 package com.example.entity;
 
 import javax.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Account {
     @Id
@@ -70,6 +71,7 @@ public class Account {
 //        this.xingming = xingming;
 //    }
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getMima() {
         return mima;
     }
