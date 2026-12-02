@@ -2,8 +2,14 @@
   <view class="screen-title top-title">我的投票</view>
   <view class="profile panel">
     <block wx:if="{{member}}">
-      <view class="section-title account-name">{{member.name}}</view>
-      <view class="small muted">投票账号</view>
+      <view class="account">
+        <image wx:if="{{avatar}}" class="account-avatar" src="{{avatar}}" mode="aspectFill" />
+        <view class="account-details">
+          <view class="section-title account-name">{{member.nickname || member.name}}</view>
+          <view class="small muted">{{member.wechatLinked ? '微信账号' : '投票账号'}}</view>
+        </view>
+      </view>
+      <button wx:if="{{member.wechatLinked}}" class="btn secondary" bindtap="editWechatProfile">设置微信头像和昵称</button>
     </block>
     <block wx:else>
       <view class="section-title">登录投票账号</view>

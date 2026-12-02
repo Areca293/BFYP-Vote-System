@@ -51,14 +51,21 @@ global.wx = {
 const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', 'base64')
 
 wx.chooseMedia = ({ success }) => success({ tempFiles: [{ tempFilePath: 'wx-tmp/test.png' }] })
-wx.uploadFile = ({ url, name, filePath, header, success, fail }) => {
+wx.uploadFile = ({ url, name, filePath, formData, header, success, fail }) => {
   assert.equal(filePath, 'wx-tmp/test.png')
   const route = new URL(url)
   const form = new FormData()
+  for (const [field, value] of Object.entries(formData || {})) form.append(field, value)
   form.append(name, new Blob([tinyPng], { type: 'image/png' }), 'test.png')
   fetch(base + route.pathname, { method: 'POST', headers: header, body: form })
     .then(async response => success({ statusCode: response.status, data: await response.text() })).catch(fail)
   return { onProgressUpdate: progress => progress({ progress: 50 }) }
+}
+
+wx.downloadFile = ({ url, header, success, fail }) => {
+  const route = new URL(url)
+  fetch(base + route.pathname, { headers: header })
+    .then(res => success({ statusCode: res.status, tempFilePath: 'wx-tmp/download.png' })).catch(fail)
 }
 
 function page(name) {
@@ -215,11 +222,16 @@ test('WeChat login handles backend configuration errors and opens a BFYP session
     wx.request = ({ url, data, success }) => {
       assert.match(url, /\/api\/members\/wechat$/)
       assert.deepEqual(data, { code: 'local-wechat-code' })
-      success({ statusCode: 200, data: { code: '0', data: { member: { id: 51, name: '微信用户' }, token: 'test-token' } } })
+      success({ statusCode: 200, data: { code: '0', data: { member: { id: 51, name: '微信用户', wechatLinked: true }, token: 'test-token' } } })
     }
     await login.wechatLogin()
     assert.equal(api.session().member.id, 51)
     assert.equal(toast, '微信登录成功')
+    assert.equal(navigation, '/pages/wechat-profile/index?first=1')
+    page('wechat-profile').skip()
+    assert.equal(navigation, '/pages/user/index')
+    login.finish({ ...api.session(), member: { ...api.session().member, nickname: '已设置昵称' } }, '微信登录成功')
+    assert.equal(navigation, '/pages/user/index')
   } finally {
     wx.request = original
     api.forgetSession()
@@ -247,4 +259,57 @@ test('native editor uploads a photo, attaches it to an option and renders the pu
   const photo = await fetch(base + '/api/vote-media/' + asset.id)
   assert.equal(photo.headers.get('content-type'), 'image/png')
   assert.deepEqual(Buffer.from(await photo.arrayBuffer()), tinyPng)
+})
+
+test('optional WeChat profile saves a selected avatar, preserves it on nickname edit and protects downloads', {
+  skip: !process.env.BFYP_TEST_WECHAT_TOKEN
+}, async () => {
+  const api = require('../front/request/votes')
+  const token = process.env.BFYP_TEST_WECHAT_TOKEN
+  const avatarPath = '/api/members/wechat/avatar'
+  await register('profile')
+  const localToken = api.session().token
+  await assert.rejects(api.updateWechatProfile('本地账号', ''), { code: 'WECHAT_REQUIRED' })
+  api.saveSession({ token })
+  const profile = page('wechat-profile')
+  await profile.onLoad({ first: '1' })
+  assert.equal(profile.data.ready, true)
+  assert.equal(profile.data.first, true)
+  const auth = { headers: { Authorization: 'Bearer ' + token } }
+  const before = await api.request('/members/me')
+  profile.chooseAvatar({ detail: { avatarUrl: 'wx-tmp/test.png' } })
+  profile.skip()
+  assert.equal((await api.request('/members/me')).avatarVersion, before.avatarVersion)
+  assert.equal((await fetch(base + avatarPath, auth)).status, before.avatarVersion ? 200 : 404)
+  assert.equal(profile.data.avatar, 'wx-tmp/test.png')
+  await profile.save(event({}, { nickname: '首次保存' }))
+  assert.equal(api.session().member.nickname, '首次保存')
+  assert.equal(toast, '资料已保存')
+  const version = api.session().member.avatarVersion
+  assert.equal(version, (before.avatarVersion || 0) + 1)
+  const response = await fetch(base + avatarPath, auth)
+  assert.equal(response.headers.get('content-type'), 'image/png')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), tinyPng)
+  assert.equal((await fetch(base + avatarPath)).status, 404)
+  assert.equal((await fetch(base + avatarPath, { headers: { Authorization: 'Bearer ' + localToken } })).status, 404)
+
+  const edit = page('wechat-profile')
+  dropNext = true
+  await edit.onLoad({})
+  assert.match(edit.data.error, /连接失败/)
+  await edit.loadProfile()
+  assert.equal(edit.data.nickname, '首次保存')
+  await edit.save(event({}, { nickname: '  微信昵称🌿  ' }))
+  assert.equal((await api.request('/members/me')).nickname, '微信昵称🌿')
+  assert.equal(api.session().member.avatarVersion, version)
+  const account = page('user')
+  await account.refresh()
+  assert.equal(account.data.member.nickname, '微信昵称🌿')
+  account.editWechatProfile()
+  assert.equal(navigation, '/pages/wechat-profile/index')
+  await assert.rejects(api.updateWechatProfile('甲'.repeat(65), ''), { code: 'INVALID_NICKNAME' })
+  await api.updateWechatProfile('', '')
+  assert.ok(!(await api.request('/members/me')).nickname)
+  api.forgetSession()
 })

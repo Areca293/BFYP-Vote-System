@@ -25,6 +25,8 @@ docker compose up --build --wait
 
 原生登录页提供「微信登录」。服务端用小程序登录凭证换取对应 AppID 的 OpenID，然后签发 BFYP 会话。同一个 AppID 下的同一个微信账号会使用同一个 BFYP 身份。本地账号仍可独立登录。
 
+微信登录后可以通过微信原生头像选择和昵称输入设置个人资料，也可以直接跳过。已登录的微信用户可以从「我的」再次进入。资料在用户主动保存后关联到当前账号。
+
 在项目根目录创建本地 `.env`，填写微信公众平台中该小程序的配置，再重建后端。
 
 ```dotenv
@@ -97,7 +99,7 @@ docker compose up --wait backend
 - 支持公开、提交后、结束后和仅管理者四种结果可见性。发起人和管理员可查看已发布投票的汇总。匿名结果隐藏参与者姓名。
 - 每个选项的占比为该选项票数除以总选择数。多选时参与人数与选择数分别统计，相同最高票会显示并列。
 - 保留现有同名 Compose 项目和数据卷，直接执行 `docker compose up --build --wait` 即可升级。Flyway 自动记录迁移版本。已有库的历史票据缺少账号关联，升级后以只读归档展示可核对的历史结果，原始记录保留。
-- 可运行下列命令检查迁移。正常情况下版本 `0`、`1`、`2` 的 `success` 均为 `1`。
+- 可运行下列命令检查迁移。正常情况下版本 `0` 至 `3` 的 `success` 均为 `1`。
 
 ```sh
 docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT version,success FROM flyway_schema_history ORDER BY installed_rank;"'

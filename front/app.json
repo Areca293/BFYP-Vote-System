@@ -6,6 +6,7 @@
     "pages/vote/index",
     "pages/mine/index",
     "pages/login/index",
+    "pages/wechat-profile/index",
     "pages/notices/index"
   ],
   "window": {

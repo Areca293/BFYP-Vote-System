@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,8 @@ import static com.example.vote.VoteRules.error;
 public class MemberSessions {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final long SESSION_LIFETIME = 7L * 24 * 60 * 60 * 1000;
+    private static final String MEMBER_COLUMNS =
+            "y.id,y.name,w.member_id IS NOT NULL AS wechat_linked,w.nickname,w.avatar_version";
     private final JdbcTemplate db;
 
     public MemberSessions(JdbcTemplate db) {
@@ -26,10 +30,20 @@ public class MemberSessions {
     public static final class Member {
         public final long id;
         public final String name;
+        public final boolean wechatLinked;
+        public final String nickname;
+        public final Long avatarVersion;
 
         Member(long id, String name) {
+            this(id, name, false, null, null);
+        }
+
+        Member(long id, String name, boolean wechatLinked, String nickname, Long avatarVersion) {
             this.id = id;
             this.name = name;
+            this.wechatLinked = wechatLinked;
+            this.nickname = nickname;
+            this.avatarVersion = avatarVersion;
         }
     }
 
@@ -86,16 +100,16 @@ public class MemberSessions {
     @Transactional
     public Login loginWithWechat(WechatCodeExchange.Identity identity) {
         db.queryForObject("SELECT name FROM bfyp_vote_guard WHERE name='accounts' FOR UPDATE", String.class);
-        List<Member> accounts = db.query("SELECT y.id,y.name FROM bfyp_wechat_member w "
+        List<Member> accounts = db.query("SELECT " + MEMBER_COLUMNS + " FROM bfyp_wechat_member w "
                         + "JOIN yonghu y ON y.id=w.member_id WHERE w.app_id=? AND w.open_id=?",
-                (rs, row) -> new Member(rs.getLong("id"), rs.getString("name")), identity.appId, identity.openId);
+                MemberSessions::member, identity.appId, identity.openId);
         if (!accounts.isEmpty()) return newSession(accounts.get(0));
         String name = "微信用户 " + SecureUtil.sha256(identity.appId + ":" + identity.openId).substring(0, 10);
         db.update("INSERT INTO yonghu (name) VALUES (?)", name);
         long id = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         db.update("INSERT INTO bfyp_wechat_member (app_id,open_id,member_id) VALUES (?,?,?)",
                 identity.appId, identity.openId, id);
-        return newSession(new Member(id, name));
+        return newSession(new Member(id, name, true, null, null));
     }
 
     private Login newSession(Member member) {
@@ -111,11 +125,18 @@ public class MemberSessions {
 
     public Member resolve(String authorization) {
         if (authorization == null || !authorization.matches("Bearer [A-Za-z0-9_-]{43}")) return null;
-        return db.query("SELECT y.id,y.name FROM bfyp_member_session s JOIN yonghu y ON y.id=s.member_id "
-                        + "WHERE s.token_hash=? AND s.expires_at>?",
-                (rs, i) -> new Member(rs.getLong("id"), rs.getString("name")),
+        return db.query("SELECT " + MEMBER_COLUMNS + " FROM bfyp_member_session s JOIN yonghu y ON y.id=s.member_id "
+                        + "LEFT JOIN bfyp_wechat_member w ON w.member_id=y.id WHERE s.token_hash=? AND s.expires_at>?",
+                MemberSessions::member,
                 SecureUtil.sha256().digest(authorization.substring(7)), System.currentTimeMillis())
                 .stream().findFirst().orElse(null);
+    }
+
+    private static Member member(ResultSet row, int index) throws SQLException {
+        long version = row.getLong("avatar_version");
+        Long avatarVersion = row.wasNull() ? null : version;
+        return new Member(row.getLong("id"), row.getString("name"), row.getBoolean("wechat_linked"),
+                row.getString("nickname"), avatarVersion);
     }
 
     public void logout(String authorization) {

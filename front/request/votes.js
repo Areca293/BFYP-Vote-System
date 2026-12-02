@@ -62,12 +62,13 @@ function request(path, method = 'GET', data) {
   })
 }
 
-function uploadMedia(filePath, progress) {
-  return call('/vote-media', (url, account, resolve, reject) => {
+function upload(path, filePath, fields, progress) {
+  return call(path, (url, account, resolve, reject) => {
     const task = wx.uploadFile({
       url,
       filePath,
       name: 'file',
+      formData: fields,
       header: headers(account),
       timeout: 120000,
       success({ statusCode, data }) {
@@ -88,13 +89,22 @@ function uploadMedia(filePath, progress) {
   })
 }
 
+function uploadMedia(filePath, progress) {
+  return upload('/vote-media', filePath, {}, progress)
+}
+
+function updateWechatProfile(nickname, avatarPath) {
+  const path = '/members/wechat/profile'
+  return avatarPath ? upload(path, avatarPath, { nickname }) : request(path, 'POST', { nickname })
+}
+
 function mediaUrl(id) {
   const base = baseUrl()
   return base ? base + '/api/vote-media/' + encodeURIComponent(id) : ''
 }
 
-function downloadMedia(id) {
-  return call('/vote-media/' + encodeURIComponent(id), (url, account, resolve, reject) => {
+function download(path) {
+  return call(path, (url, account, resolve, reject) => {
     wx.downloadFile({
       url,
       header: headers(account),
@@ -110,8 +120,19 @@ function downloadMedia(id) {
   })
 }
 
+function downloadMedia(id) {
+  return download('/vote-media/' + encodeURIComponent(id))
+}
+
+function downloadWechatAvatar() {
+  return download('/members/wechat/avatar')
+}
+
 function signIn() {
   wx.navigateTo({ url: '/pages/login/index' })
 }
 
-module.exports = { request, session, saveSession, forgetSession, signIn, uploadMedia, mediaUrl, downloadMedia }
+module.exports = {
+  request, session, saveSession, forgetSession, signIn, uploadMedia, mediaUrl, downloadMedia,
+  updateWechatProfile, downloadWechatAvatar
+}

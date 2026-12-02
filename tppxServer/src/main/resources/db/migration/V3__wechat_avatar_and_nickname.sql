@@ -1,0 +1,5 @@
+ALTER TABLE bfyp_wechat_member
+    ADD COLUMN nickname VARCHAR(64) CHARACTER SET utf8mb4 NULL,
+    ADD COLUMN avatar_type VARCHAR(32) CHARACTER SET ascii NULL,
+    ADD COLUMN avatar_version BIGINT NULL,
+    ADD COLUMN avatar MEDIUMBLOB NULL;

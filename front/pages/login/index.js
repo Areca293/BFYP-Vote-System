@@ -55,7 +55,10 @@ Page({
     api.saveSession(session)
     this.setData({ password: '' })
     wx.showToast({ title: message, icon: 'success' })
-    if (getCurrentPages().length > 1) wx.navigateBack()
+    const member = session.member
+    if (member.wechatLinked && !member.nickname && !member.avatarVersion) {
+      wx.redirectTo({ url: '/pages/wechat-profile/index?first=1' })
+    } else if (getCurrentPages().length > 1) wx.navigateBack()
     else wx.switchTab({ url: '/pages/user/index' })
   }
 })
